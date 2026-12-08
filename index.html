@@ -652,6 +652,9 @@ body{background:radial-gradient(ellipse 90% 55% at 70% -5%,#4a1a1366,transparent
 .tgsheet textarea{width:100%;box-sizing:border-box;height:38vh;resize:none;border-radius:8px;border:1px solid var(--line);background:#100c0c;color:inherit;font:12px/1.4 monospace;padding:8px}
 .tgsheet .acts{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){body.tg .tabs{padding-bottom:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}}
+/* во весь экран кнопки Telegram лежат поверх игры — отступаем под них */
+body.tgfull{--tgtop:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+@media(min-width:601px){body.tgfull .app{padding-top:calc(var(--tgtop) + 14px)}body.tgfull .hud{top:calc(var(--tgtop) + 14px)}}
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
@@ -2547,6 +2550,26 @@ RITM.defineActions((ctx) => {
   if (at('7.10')) tg.setBottomBarColor('#181312');
   if (at('7.7')) tg.disableVerticalSwipes(); // чтобы прокрутка вверх не закрывала игру
 
+  /* ---------- компьютер: во весь экран (размер обычного окна задаёт сам Telegram) ---------- */
+  const WINDOW = 'ritm_tg_window'; // игрок сам свернул игру в окно
+  const desktop = ['tdesktop', 'macos', 'web', 'weba', 'webk'].includes(tg.platform);
+  const canFull = desktop && at('8.0') && !!tg.requestFullscreen;
+  if (canFull && !localStorage.getItem(WINDOW) && !tg.isFullscreen) tg.requestFullscreen();
+
+  function fullButton(app) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.id = 'fullBtn';
+    const paint = () => { b.textContent = tg.isFullscreen ? '⤡ В окно' : '⤢ Развернуть'; document.body.classList.toggle('tgfull', !!tg.isFullscreen); };
+    b.onclick = () => {
+      if (tg.isFullscreen) { localStorage.setItem(WINDOW, '1'); tg.exitFullscreen(); }
+      else { localStorage.removeItem(WINDOW); tg.requestFullscreen(); }
+    };
+    tg.onEvent('fullscreenChanged', paint);
+    tg.onEvent('fullscreenFailed', () => app.toast('Telegram не смог развернуть окно.'));
+    app.$('exportBtn').parentNode.prepend(b, ' ');
+    paint();
+  }
+
   /* ---------- облако ---------- */
   const call = (name, ...args) => new Promise((done, fail) => {
     const timer = setTimeout(() => fail(new Error('timeout')), 6000);
@@ -2613,6 +2636,7 @@ RITM.defineActions((ctx) => {
   document.addEventListener('DOMContentLoaded', () => {
     const { app } = R, $ = app.$;
     document.body.classList.add('tg');
+    if (canFull) fullButton(app);
     $('exportBtn').onclick = () => sheet('Резервная копия', 'Скопируй текст и сохрани, например в «Избранном».', app.store.actions.exportJSON(), [
       ['Копировать', (area) => {
         const fallback = () => { area.select(); app.toast(document.execCommand('copy') ? 'Скопировано.' : 'Выдели текст и скопируй вручную.'); };
