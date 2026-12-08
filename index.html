@@ -114,6 +114,8 @@ button.petrow{width:100%;text-align:left;padding:12px}.reward{color:var(--gold);
 .card{border-color:transparent}.unit{border-color:transparent}.unit.act{border-color:var(--gold)}.unit details{margin:0}
 .side,.side.good,.side.evil{border:0;padding:0}
 .hardsw{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}.hardsw input{width:18px;height:18px;accent-color:var(--evil)}
+.switches{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
+body.lite .eyes i{animation:none}
 .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sides{gap:22px}
 @media(max-width:600px){.hud button.petrow{display:none}.hud .sleepline{grid-column:1/-1;margin-top:8px}.hud.compact .sleepline{display:none}.sides{gap:14px}}
@@ -2572,24 +2574,37 @@ RITM.defineActions((ctx) => {
 
   /* ---------- облако ---------- */
   const call = (name, ...args) => new Promise((done, fail) => {
-    const timer = setTimeout(() => fail(new Error('timeout')), 6000);
+    const timer = setTimeout(() => fail(new Error('нет ответа')), 15000);
     cloud[name](...args, (err, res) => { clearTimeout(timer); err ? fail(err) : done(res); });
   });
   const changed = () => Number(localStorage.getItem(STAMP)) || 0;
   const readMeta = async () => { const raw = await call('getItem', 'save_meta'); return raw ? JSON.parse(raw) : null; };
-  let online = false, timer, queue = Promise.resolve();
+  let online = false, timer, queue = Promise.resolve(), tries = 0, status = '';
+  const WAITS = [2000, 8000, 20000]; // паузы перед повторными попытками
+  const why = (err) => String((err && err.message) || err);
 
   async function upload() {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return;
+    const raw = localStorage.getItem(KEY), t = changed();
+    if (!raw || !t) return;
     // только ASCII, чтобы кусок не разрезал символ пополам
     const text = raw.replace(/[\u007f-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
-    const meta = await readMeta(), slot = meta && meta.slot === 'a' ? 'b' : 'a', n = Math.ceil(text.length / PART), t = changed();
+    const meta = await readMeta();
+    if (meta && meta.t >= t) return; // в облаке то же самое или новее с другого устройства
+    const slot = meta && meta.slot === 'a' ? 'b' : 'a', n = Math.ceil(text.length / PART);
     // сначала куски в свободную копию, потом переключение: оборванная запись не портит прошлую
     for (let i = 0; i < n; i++) await call('setItem', `save_${slot}_${i}`, text.slice(i * PART, (i + 1) * PART));
     await call('setItem', 'save_meta', JSON.stringify({ slot, n, t, len: text.length }));
+    status = 'Облако: сохранено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '.';
   }
-  const push = () => { clearTimeout(timer); queue = queue.then(upload).catch(() => R.app.toast('Не удалось сохранить в облако Telegram. На этом устройстве всё сохранено.')); };
+  function push() {
+    clearTimeout(timer);
+    queue = queue.then(upload).then(() => { tries = 0; }, (err) => {
+      status = 'Облако: ошибка «' + why(err) + '».';
+      if (tries < WAITS.length) { timer = setTimeout(push, WAITS[tries++]); return; }
+      tries = 0;
+      R.app.toast(`Не удалось сохранить в облако Telegram (${why(err)}). На этом устройстве всё сохранено.`);
+    });
+  }
 
   // кто менял позже, тот и прав
   async function sync() {
@@ -2614,7 +2629,7 @@ RITM.defineActions((ctx) => {
       localStorage.setItem(k, v);
       if (k !== KEY || !online) return; // пока облако не прочитано, в него не пишем
       localStorage.setItem(STAMP, String(Date.now()));
-      clearTimeout(timer); timer = setTimeout(push, 800);
+      tries = 0; clearTimeout(timer); timer = setTimeout(push, 800);
     }
   };
 
@@ -2637,7 +2652,7 @@ RITM.defineActions((ctx) => {
     const { app } = R, $ = app.$;
     document.body.classList.add('tg');
     if (canFull) fullButton(app);
-    $('exportBtn').onclick = () => sheet('Резервная копия', 'Скопируй текст и сохрани, например в «Избранном».', app.store.actions.exportJSON(), [
+    $('exportBtn').onclick = () => sheet('Резервная копия', ['Скопируй текст и сохрани, например в «Избранном».', status].join(' '), app.store.actions.exportJSON(), [
       ['Копировать', (area) => {
         const fallback = () => { area.select(); app.toast(document.execCommand('copy') ? 'Скопировано.' : 'Выдели текст и скопируй вручную.'); };
         navigator.clipboard ? navigator.clipboard.writeText(area.value).then(() => app.toast('Скопировано.'), fallback) : fallback();
@@ -2653,7 +2668,7 @@ RITM.defineActions((ctx) => {
     const wait = document.createElement('div');
     wait.className = 'tgwait'; wait.textContent = 'Загружаю прогресс…';
     document.body.appendChild(wait);
-    const run = () => sync().catch(() => app.toast('Облако Telegram недоступно: прогресс пока только на этом устройстве.')).then(() => wait.remove());
+    const run = () => sync().catch((err) => { status = 'Облако: ошибка «' + why(err) + '».'; app.toast(`Облако Telegram недоступно (${why(err)}): прогресс пока только на этом устройстве.`); }).then(() => wait.remove());
     run();
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') { if (online) push(); return; }
@@ -2879,7 +2894,7 @@ RITM.defineActions((ctx) => {
     overlord: () => aura('#d81000', .8) + el('z-sky', '--c:#b01400') + rays(49, 12, 120, '#c8300f') + halo(49, 11, 34, '#ff5a30') + inferno('#ff3000') + runes(50, 46, 45, '#ff7a50', 8) + bolts('#ff5a4a', 4) + parts('ember', 56, '#ff6a18', 25) + parts('storm', 26, '#ff9a70', 26) + parts('meteor', 7, '#ff4a18', 27) + waves('#ff2a10', 4) + heart('#b00000'),
   };
 
-  RITM.app.foeFx = (id) => (FOES[id] ? `<span class="ffx" aria-hidden="true">${FOES[id]()}</span>` : '');
+  RITM.app.foeFx = (id) => (FOES[id] && !RITM.app.lite?.() ? `<span class="ffx" aria-hidden="true">${FOES[id]()}</span>` : '');
 })();
 </script>
 <script>/* js/ui/20-battle-log.js */
@@ -3161,6 +3176,24 @@ RITM.defineActions((ctx) => {
   }
 
   app.gearFx = gearFx;
+})();
+</script>
+<script>/* js/ui/24-lite.js */
+/* «Лёгкая графика»: убирает движущиеся эффекты на картинках врагов, чтобы слабый телефон не подтормаживал.
+   Настройка своя у каждого устройства, поэтому лежит отдельно от сохранения. */
+(function () {
+  'use strict';
+  const app = RITM.app, KEY = 'ritm_lite';
+  let on = false;
+  try { on = localStorage.getItem(KEY) === '1'; } catch (e) { /* хранилище недоступно */ }
+  const paint = () => document.body?.classList.toggle('lite', on);
+  app.lite = () => on;
+  app.on('lite', () => {
+    on = !on;
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* не запомнится */ }
+    paint(); app.render();
+  });
+  paint();
 })();
 </script>
 <script>/* js/ui/25-urge.js */
@@ -3511,7 +3544,7 @@ RITM.defineActions((ctx) => {
       + `<button class="btn" data-act="allfoes" aria-expanded="${!!ui.allFoes}">${ui.allFoes ? '▲ Скрыть' : `▼ Все враги и охота`}</button>`
       + (ui.allFoes ? `<div class="cards">${D.enemies.map((e) => card(e.id, true)).join('')}</div>` : '');
     const crit = X.critOf(p);
-    return `<div class="stack"><div class="card"><div class="head" style="margin:0"><h2>Бои ${D.RAID_ATTEMPTS - used}/${D.RAID_ATTEMPTS}</h2><label class="hardsw" title="Враги +30%, золото +30%"><input type="checkbox" role="switch" data-act="difficulty" ${s.hard ? 'checked' : ''}> 🔥 Сложный</label></div></div>
+    return `<div class="stack"><div class="card"><div class="head" style="margin:0"><h2>Бои ${D.RAID_ATTEMPTS - used}/${D.RAID_ATTEMPTS}</h2><div class="switches"><label class="hardsw" title="Без движущихся эффектов на врагах: для слабых телефонов"><input type="checkbox" role="switch" data-act="lite" ${app.lite() ? 'checked' : ''}> ⚡ Лёгкая графика</label><label class="hardsw" title="Враги +30%, золото +30%"><input type="checkbox" role="switch" data-act="difficulty" ${s.hard ? 'checked' : ''}> 🔥 Сложный</label></div></div></div>
       ${res.length ? `<div class="stack" style="gap:6px">${fightRow(res[0])}${res.length > 1 ? `<details><summary>Ещё бои: ${res.length - 1}</summary><div class="stack" style="gap:6px;margin-top:8px">${res.slice(1).map((r) => fightRow(r)).join('')}</div></details>` : ''}</div>` : ''}
       ${raid}
       <details class="card"><summary>Мой герой в бою</summary><div class="chips" style="margin-top:8px">${dchips(X.derive(p))}${st('agility', p.agility)}${st('charisma', p.charisma)}</div>
