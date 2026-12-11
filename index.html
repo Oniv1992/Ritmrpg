@@ -200,6 +200,10 @@ body.noscroll{overflow:hidden}
 .moves5 .m-skill:not(:disabled){border-color:var(--gold);background:linear-gradient(160deg,#3a2a17,var(--raise))}
 .moves5 .m-skill .mv-dmg{white-space:normal}
 .race .rskill{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--text)}.race .rskill b{font-size:12px;color:var(--gold)}
+/* ярость: синяя полоска под здоровьем */
+.frage{display:flex;align-items:center;gap:6px;margin-top:4px}.frage[hidden]{display:flex;visibility:hidden}
+.frbar{flex:1;height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}.frbar i{display:block;height:100%;width:0;background:#3b82f6;box-shadow:0 0 6px #3b82f680}
+.frage small{font-size:11px;color:#8fb4ff;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* босс недели */
 .card.boss{display:grid;gap:8px;border:0;box-shadow:none;overflow:hidden;--pad:18px;padding:var(--pad)}
 /* картинка без рамок: во всю ширину карточки, низ растворяется в её фоне */
@@ -603,15 +607,6 @@ details.card>summary{cursor:pointer}
 .gain{font-family:var(--display);font-size:22px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
 .rankup{padding:4px 14px;border-radius:99px;background:linear-gradient(180deg,#5b4220,#3a2a14);box-shadow:inset 0 0 0 1px var(--brass);color:#ffe3a6;font-family:var(--display);font-weight:700;}
 
-/* ---------- «Распределить» ---------- */
-.plan{display:grid;gap:8px;margin:2px 0 10px}
-.plan .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.plan .opts .btn{display:grid;gap:2px;text-align:left;padding:10px 12px}.plan .opts small{color:var(--mute);font-size:12px;font-weight:400}
-
-/* лёгкая графика и «меньше движения»: без искр, лучей{display:none}
-
-.plan-open{width:100%;margin:2px 0 10px;font-weight:700;border-color:var(--brass-dim)}
-.plan .opts .btn{align-content:start;line-height:1.3}
 .rankbar i{font-style:normal}.rankbar span{white-space:nowrap}
 @media(min-width:601px){.foe-card>.rankbar{grid-column:2}.rankbar .rk-new,.rankbar .rk-w{display:none}.rankbar .btn{min-width:32px;padding:2px 8px;min-height:30px}}
 /* без анимаций: карточка добычи сразу показывает вещь, в окне новой ступени — только новый облик */
@@ -631,7 +626,6 @@ details.card>summary{cursor:pointer}
 
 
 
-/* лёгкая графика: аура неподвижна{opacity:.6}
 
 
 
@@ -660,6 +654,28 @@ details.card>summary{cursor:pointer}
 
 .race:disabled{opacity:.5;cursor:not-allowed}
 .race{align-content:start}
+.race.armed{border-color:#e0a23a;box-shadow:0 0 0 1px #e0a23a}
+.race .rwarn{display:block;margin-top:4px;padding:6px 8px;border-radius:8px;background:#e0a23a22;color:#f3c77a;font-size:12px;line-height:1.3}
+/* Анимации интерфейса. Всё движение — только под html.motion (его ставит ui/08-fx.js), поэтому в «Лёгкой графике»
+   и при ошибке скрипта ничего не двигается. Только translate/scale/transform/opacity; длительности — переменные --fx-* из D.FX. */
+
+/* нажатие: кнопка слегка утапливается */
+.motion button,.motion [data-act]{transition:scale var(--fx-press) ease-out}
+.motion button:active:not(:disabled){scale:.96}
+.motion [data-act]:not(button):active{scale:.985}
+.motion .move:active:not(:disabled){transform:none}
+
+/* смена вкладки: блоки экрана появляются по очереди */
+.motion .fx-in{animation:fx-in var(--fx-card) cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--fx-i,0) * var(--fx-step))}
+.fx-up{--fx-dx:0px;--fx-dy:10px}.fx-r{--fx-dx:16px;--fx-dy:0px}.fx-l{--fx-dx:-16px;--fx-dy:0px}
+@keyframes fx-in{from{opacity:0;translate:var(--fx-dx) var(--fx-dy)}}
+.motion .fx-bump{animation:fx-bump var(--fx-tab) ease-out}
+@keyframes fx-bump{40%{scale:.92}}
+
+/* уведомление выезжает и тает; новое поверх старого — лёгкий толчок */
+.motion .toast{transition:transform var(--fx-toast) cubic-bezier(.2,.7,.3,1),opacity var(--fx-toast) ease-out}
+.motion .toast.fx-pop{animation:fx-pop var(--fx-toast) ease-out}
+@keyframes fx-pop{from{scale:.94;opacity:.6}}
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
@@ -669,7 +685,7 @@ details.card>summary{cursor:pointer}
 <div class="app">
   <header class="top">
     <div class="brand">РИТМ</div>
-    <div class="topbtns"><button class="btn" id="exportBtn" type="button" aria-label="Резервная копия">↓<span class="long"> Резервная копия</span></button> <button class="btn" id="importBtn" type="button" aria-label="Импорт">↑<span class="long"> Импорт</span></button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+    <div class="topbtns"><button class="btn" id="liteBtn" type="button" aria-label="Лёгкая графика" aria-pressed="false">✨</button> <button class="btn" id="exportBtn" type="button" aria-label="Резервная копия">↓<span class="long"> Резервная копия</span></button> <button class="btn" id="importBtn" type="button" aria-label="Импорт">↑<span class="long"> Импорт</span></button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
   </header>
   <aside class="hud" id="hud" aria-label="Состояние героя"></aside>
   <main><nav class="tabs" id="tabs" role="tablist" aria-label="Разделы"></nav><nav class="subtabs" id="subtabs" role="tablist" aria-label="Вкладки раздела"></nav><section id="view"></section>
@@ -723,6 +739,9 @@ details.card>summary{cursor:pointer}
 
   Object.assign(D, {
     STORAGE_KEY: 'ritm_tracker_v1',
+    /* Анимации: все длительности в мс — только здесь. Модуль ui/08-fx.js переносит их в CSS-переменные --fx-*.
+       Анимируются только сдвиг, масштаб и прозрачность; в «Лёгкой графике» движения нет. */
+    FX: { press: 90, tab: 200, card: 240, step: 35, steps: 8, toast: 220 },
     EDIT_WINDOW_DAYS: 7, SLEEP_NORM: 8, SLEEP_MAX_HOURS: 24,
     PET_USES_HERO_MODIFIERS: true, // бонус ловкости применяется и к урону питомца (false — питомец бьёт только сквозь защиту)
     ABSORB_PER_POINT: 0.002, REFLECT_PER_POINT: 0.001, DMG_MOD_PER_POINT: 0.001,
@@ -731,7 +750,8 @@ details.card>summary{cursor:pointer}
     SLEEP_DEBT_MAX: 20, SLEEP_RESERVE_MAX: 3, SLEEP_RESERVE_DECAY: 0.8,
     SLEEP_RESERVE_EFFICIENCY: 0.5, SLEEP_RECOVERY_MAX: 3, SLEEP_RECOVERY_SCALE: 2,
     SLEEP_BASE_RECOVERY_TAU: 24, SLEEP_DEBT_SENSITIVITY: 0.15, SLEEP_PENALTY_MAX: 0.2, SLEEP_PENALTY_SCALE: 8,
-    RAID_ATTEMPTS: 15,
+    RAID_ATTEMPTS: 15, // награды за бои в день: столько боёв дают золото, вещи и очки; сами бои не ограничены (имя поля прежнее)
+    RAID_EXTRA_KEEP: 15, // сколько боёв без награды хранить в истории дня (бои с наградой хранятся все)
     MAX_ROUNDS: 7, DAMAGE_SPREAD: 0.15,
     EVIL_CAPS: { antiMagic: 80, critical: 275, absorb: 200, reflect: 250, dmgMod: 150 }, // пределы очков зла
     CHARISMA_GOLD: 0.005, CHARISMA_GOLD_MIN: -0.5, CHARISMA_GOLD_MAX: 1,
@@ -1499,8 +1519,11 @@ RITM.definePet({
   id: 'rat', rank: 'D', name: 'Подвальный крыс-шнырь',
   physicalAttack: 8, magicAttack: 0, price: 300,
   bonuses: { agility: 4, charisma: 4, endurance: 3 },
-  skill: '+0,05 добра за поражение.',
-  lossGood: 0.05
+  skill: 'Шнырь: в 1-м раунде удар врага слабее на 50%. И +0,05 добра за поражение.',
+  lossGood: 0.05,
+  battle: {
+    roundStart(b) { b.petSoft = b.n === 1 ? 0.5 : 1; if (b.n === 1) b.note('🐀 крыс: удар врага в этом раунде −50%'); }
+  }
 });
 </script>
 <script>/* js/content/pets/020-moth.js */
@@ -1508,8 +1531,11 @@ RITM.definePet({
   id: 'moth', rank: 'D+', name: 'Искрящийся мотылёк',
   physicalAttack: 4, magicAttack: 22, price: 2250,
   bonuses: { intelligence: 12, agility: 8, charisma: 6 },
-  skill: '+5 золота за победу.',
-  winGold: 5
+  skill: 'Слепящая пыльца: в 1-м и 2-м раунде враг промахивается с шансом 25%. И +5 золота за победу.',
+  winGold: 5,
+  battle: {
+    roundStart(b) { b.petMiss = b.n <= 2 ? 0.25 : 0; if (b.n === 1) b.note('🦋 мотылёк: 2 раунда враг промахивается с шансом 25%'); }
+  }
 });
 </script>
 <script>/* js/content/pets/030-wolf.js */
@@ -1517,11 +1543,11 @@ RITM.definePet({
   id: 'wolf', rank: 'C', name: 'Степной волчок',
   physicalAttack: 48, magicAttack: 12, price: 6750,
   bonuses: { strength: 25, agility: 18, endurance: 17 },
-  skill: 'Каждый раунд кровотечение: враг теряет 1% макс. HP, мимо любой защиты.',
+  skill: 'Каждый раунд кровотечение: враг теряет 1,5% макс. HP, мимо любой защиты.',
   battle: {
     endHeroTurn(b) { // кровотечение: мимо защиты, блоков и срезов
       if (b.heroHP <= 0 || b.foeHP <= 0) return;
-      const bleed = b.round1(b.E.hp * 0.01);
+      const bleed = b.round1(b.E.hp * 0.015);
       b.hurtFoe(bleed);
       b.note(`🐺 кровотечение: враг −${b.f(bleed)}`);
     }
@@ -1533,9 +1559,9 @@ RITM.definePet({
   id: 'beetle', rank: 'C+', name: 'Ржавый жук-точильщик',
   physicalAttack: 70, magicAttack: 0, price: 12000,
   bonuses: { strength: 30, endurance: 30, agility: 10 },
-  skill: 'Грызёт доспехи: каждый раунд защита врага −8%. Снимает и накопленную броню (Голем, Владыка).',
+  skill: 'Грызёт доспехи: каждый раунд защита врага −6%. Снимает и накопленную броню (Голем, Владыка).',
   battle: {
-    roundStart(b) { b.armor *= 0.92; b.note(`🪲 жук: защита врага ×${b.f(Math.round(b.armor * 100) / 100)}`); }
+    roundStart(b) { b.armor *= 0.94; b.note(`🪲 жук: защита врага ×${b.f(Math.round(b.armor * 100) / 100)}`); }
   }
 });
 </script>
@@ -1544,9 +1570,9 @@ RITM.definePet({
   id: 'raven', rank: 'B-', name: 'Сумеречный ворон-оракул',
   physicalAttack: 28, magicAttack: 85, price: 18000,
   bonuses: { intelligence: 45, charisma: 35, agility: 25 },
-  skill: 'Каждый раунд +1% крит. урона героя, накапливается сверх предела.',
+  skill: 'Око оракула: весь бой шанс крита героя +12%.',
   battle: {
-    roundStart(b) { b.critBonus = 0.01 * b.n; b.note(`🐦‍⬛ ворон: крит. урон +${b.n}%`); }
+    roundStart(b) { b.critAdd = 0.12; if (b.n === 1) b.note('🐦‍⬛ ворон: шанс крита героя +12%'); }
   }
 });
 </script>
@@ -1555,12 +1581,12 @@ RITM.definePet({
   id: 'owl', rank: 'B-', name: 'Лунная сова-сновидица',
   physicalAttack: 20, magicAttack: 95, price: 27000,
   bonuses: { intelligence: 50, agility: 35, endurance: 25 },
-  skill: 'Стережёт сон: в бою нет штрафа за недосып, а если штрафа и не было — урон героя +5%.',
+  skill: 'Стережёт сон: в бою нет штрафа за недосып, а если штрафа и не было — урон героя +8%.',
   battle: {
     roundStart(b) {
       if (b.n !== 1) return;
       if (b.sleep < 1) { b.sleep = 1; b.note('🦉 сова: штраф недосыпа снят'); }
-      else { b.boost *= 1.05; b.note('🦉 сова: герой выспался — урон +5%'); }
+      else { b.boost *= 1.08; b.note('🦉 сова: герой выспался — урон +8%'); }
     }
   }
 });
@@ -1570,9 +1596,9 @@ RITM.definePet({
   id: 'ferret', rank: 'B', name: 'Каменный хорёк-страж',
   physicalAttack: 115, magicAttack: 40, price: 37500,
   bonuses: { endurance: 70, strength: 55, intelligence: 40 },
-  skill: 'Каждый раунд +1% шанса отражения героя, накапливается сверх предела.',
+  skill: 'Каменная шкура: в начале боя щит на 12% макс. HP героя, он принимает урон первым.',
   battle: {
-    roundStart(b) { b.mirror = Math.min(1, b.reflect + 0.01 * b.n); b.note(`🪨 хорёк: шанс отражения +${b.n}%`); }
+    roundStart(b) { if (b.n !== 1) return; b.shield = b.round1(b.H.hp * 0.12); b.note(`🪨 хорёк: щит ${b.f(b.shield)}`); }
   }
 });
 </script>
@@ -1582,9 +1608,9 @@ RITM.definePet({
   physicalAttack: 120, magicAttack: 90, price: 55000,
   bonuses: { agility: 70, strength: 50, intelligence: 40 },
   unstoppable: true, // враг не может его отключить или оглушить
-  skill: 'Тень, которую не поймать: его нельзя отключить или оглушить. Каждый раунд крадёт 2% атаки врага до конца боя.',
+  skill: 'Тень, которую не поймать: его нельзя отключить или оглушить. В каждом из первых 3 раундов крадёт 6% атаки врага до конца боя.',
   battle: {
-    roundStart(b) { b.atkScale *= 0.98; b.note(`🐈‍⬛ кот: атака врага −${b.n * 2}%`); }
+    roundStart(b) { if (b.n > 3) return; b.atkScale *= 0.94; b.note(`🐈‍⬛ кот: атака врага −${b.n * 6}%`); }
   }
 });
 </script>
@@ -1593,10 +1619,10 @@ RITM.definePet({
   id: 'griffon', rank: 'A', name: 'Пепельный грифон-владыка',
   physicalAttack: 190, magicAttack: 130, price: 92500,
   bonuses: { strength: 95, intelligence: 90, agility: 80 },
-  skill: 'В 6-м и 7-м раунде герой не получает урона.',
+  skill: 'Взмах крыльев: в 3-м и 5-м раунде герой не получает урона.',
   battle: {
     roundStart(b) {
-      if (b.n >= 6) { b.immune = true; b.note('🦅 грифон: герой не получает урона в этом раунде'); }
+      if (b.n === 3 || b.n === 5) { b.immune = true; b.note('🦅 грифон: герой не получает урона в этом раунде'); }
     }
   }
 });
@@ -1606,11 +1632,11 @@ RITM.definePet({
   id: 'lynx', rank: 'S', name: 'Рысь затмения',
   physicalAttack: 330, magicAttack: 150, price: 140000,
   bonuses: { strength: 150, agility: 140, endurance: 110 },
-  skill: 'Герой всегда ходит первым, а его первый удар в бою — гарантированный крит.',
+  skill: 'Герой всегда ходит первым, а его удары в 1-м и 2-м раунде — гарантированный крит.',
   battle: {
     roundStart(b) {
       b.heroFirst = true;
-      if (b.n === 1) { b.critNext = true; b.note('🐆 рысь: герой ходит первым, первый удар — крит'); }
+      if (b.n <= 2) { b.critNext = true; b.note(b.n === 1 ? '🐆 рысь: герой ходит первым, удар — крит' : '🐆 рысь: удар — крит'); }
     }
   }
 });
@@ -1620,11 +1646,11 @@ RITM.definePet({
   id: 'whale', rank: 'S+', name: 'Звёздный кит-странник',
   physicalAttack: 200, magicAttack: 500, price: 350000,
   bonuses: { intelligence: 220, endurance: 200, charisma: 120 },
-  skill: 'Каждый 3-й раунд «Прилив»: лечит героя на 10% макс. HP и бьёт врага волной на 30% своей атаки мимо защиты.',
+  skill: 'Каждый 2-й раунд «Прилив»: лечит героя на 8% макс. HP и бьёт врага волной на 30% своей атаки мимо защиты.',
   battle: {
     endHeroTurn(b) {
-      if (b.n % 3 || b.heroHP <= 0 || b.foeHP <= 0) return;
-      const me = b.ally || b.pet, heal = b.round1(Math.max(0, Math.min(b.H.hp - b.heroHP, b.H.hp * 0.1))), wave = b.round1((me.physicalAttack + me.magicAttack) * 0.3);
+      if (b.n % 2 || b.heroHP <= 0 || b.foeHP <= 0) return;
+      const me = b.ally || b.pet, heal = b.round1(Math.max(0, Math.min(b.H.hp - b.heroHP, b.H.hp * 0.08))), wave = b.round1((me.physicalAttack + me.magicAttack) * 0.3);
       if (heal) b.healHero(heal);
       b.hurtFoe(wave);
       b.note(`🐋 прилив: герой +${b.f(heal)}, враг −${b.f(wave)}`);
@@ -1637,7 +1663,7 @@ RITM.definePet({
   id: 'phoenix', rank: 'SS', name: 'Феникс Ритма',
   physicalAttack: 500, magicAttack: 500, price: 750000,
   bonuses: { strength: 220, intelligence: 220, agility: 200, endurance: 200 },
-  skill: 'Растёт с серией: урон героя +0,1% за каждый день текущей серии чистых дней (до +30%). Раз за бой возрождает героя с 30% HP.',
+  skill: 'Растёт с серией: урон героя +0,1% за каждый день текущей серии чистых дней (до +30%). Раз за бой возрождает героя с 20% HP.',
   battle: {
     roundStart(b) {
       if (b.n !== 1) return;
@@ -2094,12 +2120,13 @@ RITM.definePet({
   const goldBonus = (heroCharisma, enemyId) => clamp((heroCharisma - D.enemies.find((e) => e.id === enemyId).charisma) * D.CHARISMA_GOLD, D.CHARISMA_GOLD_MIN, D.CHARISMA_GOLD_MAX);
   const goldReward = (enemy, outcome, heroCharisma) => outcome === 'win' ? Math.round(enemy.gold * (1 + goldBonus(heroCharisma, enemy.id))) : 0;
   const attemptsUsed = (raid) => D.enemies.reduce((s, e) => s + (raid.counts[e.id] || 0), 0);
-  const canFight = (raid) => attemptsUsed(raid) < D.RAID_ATTEMPTS;
+  const canFight = (raid) => attemptsUsed(raid) < D.RAID_ATTEMPTS; // осталась ли награда за бой (сами бои не ограничены)
+  const rewardsLeft = (raid) => Math.max(0, D.RAID_ATTEMPTS - attemptsUsed(raid));
 
   // Золото за победу над врагом сегодня: харизма, цель дня и прибавка питомца (если враг его не отключает).
   const winGold = (enemy, heroCharisma, daily, pet) => Math.round(goldReward(enemy, 'win', heroCharisma) * (daily ? D.TARGET_GOLD : 1)) + (pet && !X.petBlocked(enemy.id, pet) ? pet.winGold || 0 : 0);
 
-  Object.assign(X, { goldBonus, goldReward, winGold, attemptsUsed, canFight });
+  Object.assign(X, { goldBonus, goldReward, winGold, attemptsUsed, canFight, rewardsLeft });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* js/rules/85-odds.js */
@@ -2239,7 +2266,7 @@ RITM.definePet({
       urges += wins.length;
       const urge = wins.reduce((a, e) => a + (e.power ? B.URGE_WILL : B.URGE), 0);
       const rec = s.raidHistory?.[date] || (s.raid?.date === date ? s.raid : null);
-      const fight = Math.min(B.FIGHT_MAX, (rec?.results?.length || 0) * B.FIGHT);
+      const fight = Math.min(B.FIGHT_MAX, (rec?.results || []).filter((r) => r.reward !== false).length * B.FIGHT);
       return { date, clean, sleep, fight, urge, slip: s.entries[date]?.status === 'slip', damage: clean + sleep + fight + urge };
     });
     const damage = days.reduce((a, d) => a + d.damage, 0);
@@ -2286,7 +2313,7 @@ RITM.definePet({
 
    Настройка боя (звезда):     disablesPet: true · setup(b, mem)
    Начало раунда:              heroAgility (set) · foeAgility(b, mem, v) -> v (звезда) · roundStart (pet, звезда)
-   Питомец (объект battle): roundStart, endHeroTurn; флаги в b: boost (множитель урона героя), heroFirst, critNext, rebirth; unstoppable — в данных питомца.
+   Питомец (объект battle): roundStart, endHeroTurn; флаги в b: boost (множитель урона героя), heroFirst, critNext, rebirth, petSoft (множитель удара врага), petMiss (шанс промаха врага), critAdd (шанс крита героя), shield (щит HP); unstoppable — в данных питомца.
    Ход героя:                  betrays(b, mem) -> доля урона по себе · onHeroHit (set) · cutHeroHit(b, mem, hit, notes)
                                petDamage(b, mem, dmg) -> dmg · guard(b, mem) -> { hero, pet, text } · blocksHero(b, mem, total)
                                onIncoming(b, mem, dealt, hit, notes) -> dealt · afterStrike (set) · endHeroTurn (set, pet)
@@ -2330,14 +2357,15 @@ RITM.definePet({
 
     // Кадры для анимации: что произошло и сколько HP осталось. На расчёт боя не влияют.
     const frames = [];
-    const frame = (text) => frames.push({ n: b.n, text, hero: b.heroHP, foe: b.foeHP });
+    let rageNow = () => null; /* ярость героя и врага для полоски на экране; задаётся ниже, когда известен враг */
+    const frame = (text) => { const f = { n: b.n, text, hero: b.heroHP, foe: b.foeHP }; Object.defineProperty(f, 'rage', { value: rageNow() }); frames.push(f); };
 
     const b = {
       rng, f, round1, enemy, player, pet, H, E, reflect, playerAttackType, heroStat: startStat, sleep: sleepMult,
       heroHP: H.hp, foeHP: E.hp, armor: 1, stunned: 0, betray: 0, betrayShare: 0.5, petTreason: false, weaken: false,
       curseCrit: 0, curseDmg: 0, burn: 0, burnPer: 0.1, burnScale: 1, fire: 0, goldCut: 0,
       heroArmor: 1, turnArmor: 1, foePierce: false, foeAbsorb: 0, foeImmune: false, petScale: 1, petStunned: false, agiCut: 0,
-      atkScale: 1, boost: 1, heroFirst: false, critNext: false, rebirth: false, reborn: false, turnPhys: 0, turnMag: 0, hybrid: false, hybridNow: false, attackType: enemyAttackType,
+      atkScale: 1, boost: 1, heroFirst: false, critNext: false, rebirth: false, reborn: false, petSoft: 1, petMiss: 0, critAdd: 0, shield: 0, turnPhys: 0, turnMag: 0, hybrid: false, hybridNow: false, attackType: enemyAttackType,
       n: 0, log: [],
       get noPassive() { return noPassive(); },
       note: (text) => { b.log.push(text); frame(text); },
@@ -2372,16 +2400,17 @@ RITM.definePet({
       execute: () => {
         if (b.heroHP <= 0) return;
         if (has('bastion', 4) && !b.survived) { b.survived = true; b.heroHP = 1; b.note('🛡️ Несгибаемый спас от казни'); return; }
-        if (b.rebirth && !b.reborn) { b.reborn = true; b.heroHP = round1(H.hp * 0.3); b.note('🔥 Феникс: герой возродился с 30% HP'); return; }
+        if (b.rebirth && !b.reborn) { b.reborn = true; b.heroHP = round1(H.hp * 0.2); b.note('🔥 Феникс: герой возродился с 20% HP'); return; }
         b.heroHP = 0; b.note('💀 казнь: герой повержен');
       }
     };
 
     // любой урон по герою проходит здесь (талант «Несгибаемый»)
     function lose(v) {
+      if (b.shield > 0 && v > 0) { const s = Math.min(b.shield, v); b.shield = round1(b.shield - s); v = round1(v - s); if (b.shield <= 0) pending.push('🪨 щит хорька разбит'); } /* щит хорька принимает урон первым */
       let hp = Math.max(0, round1(b.heroHP - v));
       if (hp === 0 && has('bastion', 4) && !b.survived) { b.survived = true; hp = 1; pending.push('🛡️ Несгибаемый: герой устоял с 1 HP'); }
-      if (hp === 0 && b.rebirth && !b.reborn) { b.reborn = true; hp = round1(H.hp * 0.3); pending.push('🔥 Феникс: герой возродился с 30% HP'); }
+      if (hp === 0 && b.rebirth && !b.reborn) { b.reborn = true; hp = round1(H.hp * 0.2); pending.push('🔥 Феникс: герой возродился с 20% HP'); }
       b.heroHP = hp;
     }
 
@@ -2404,6 +2433,8 @@ RITM.definePet({
     const full = compose(stars), muted = compose(stars.slice(0, -2)); // «Подавление» гасит две старшие звезды
     const mutedDisables = stars.slice(0, -2).some((s) => s.disablesPet);
     const E1 = unit(suppress ? muted : full), P = unit(pet && R.abilities.pet[pet.id]), S = sets.map((id) => unit(R.abilities.set[id]));
+    { const heroRages = has('blade', 3) || has('bastion', 3) || has('will', 3);
+      rageNow = () => ({ hero: heroRages ? b.rage : null, foe: E1.hooks.rageGain ? E1.mem.rage || 0 : null }); }
     const run = (u, name, ...args) => u.hooks[name]?.(b, u.mem, ...args);
     const runSets = (name, ...args) => { for (const u of S) run(u, name, ...args); };
 
@@ -2422,7 +2453,7 @@ RITM.definePet({
       const hit = base * spread * b.sleep * b.boost, roll = rng();
       // уклонение берёт верх того же броска, что и крит: лишних случайных чисел нет, прогноз хода врага не меняется
       if (mode === 'power' && roll > 1 - dodgeOf()) { b.critNext = false; return { dmg: 0, mark: ' (уклонение)', dodged: true }; }
-      const isCrit = mode !== 'aim' && (roll < Math.max(0, crit.chance - 0.01 * b.curseCrit) || marked || b.critNext);
+      const isCrit = mode !== 'aim' && (roll < Math.max(0, crit.chance + b.critAdd - 0.01 * b.curseCrit) || marked || b.critNext);
       b.critNext = false;
       const raw = isCrit ? hit * Math.max(1, crit.mult + b.critBonus - 0.02 * b.curseCrit) : hit;
       return { dmg: round1(Math.max(0, raw - 0.5 * b.curseDmg)), mark: isCrit ? ' (крит!)' : '' };
@@ -2604,11 +2635,14 @@ RITM.definePet({
       b.foeHit = Math.max(b.foeHit || 0, hit); b.foeCrit = b.foeCrit || attack.crit || mark.includes('(крит!)');
       if (b.act === 'guard') { hit *= F.GUARD; mark += ' (защита)'; }
       if (b.raceBlock) { hit *= 1 - b.raceBlock; mark += ' (щит)'; }
+      if (b.petSoft < 1) { hit *= b.petSoft; mark += ' (крыс)'; }
       if (has('bastion', 2) && rng() < 0.2) { hit *= 0.5; b.note('🛡️ Блок: половина удара врага погашена'); }
       if (has('blade', 7) && b.n === 1 && (enemyAttackType === 'physical' ? E.physAtk : E.magAtk) > b.heroStat) {
         const own = round1(hit * 0.33);
         b.hurtFoe(own);
         b.note(`🗡️ Измена: враг бьёт сам себя на ${f(own)}`);
+      } else if (b.petMiss > 0 && rng() < b.petMiss) {
+        b.note(`🦋 пыльца: враг промахнулся${mark}`);
       } else if (b.mirror > 0 && rng() < b.mirror) {
         const back = round1(hit);
         b.hurtFoe(back);
@@ -2703,7 +2737,7 @@ RITM.definePet({
     if (waiting) {
       // что нужно для выбора: здоровье, фокус, ярость врага и номер раунда
       if (b.agilityBonus === undefined) b.agilityBonus = clamp((player.agility - enemy.agility) * 0.01, -0.35, 0.35); // для прогноза урона до 1-го раунда
-      const state = { pending: true, next: rounds.length + 1, heroHP: b.heroHP, foeHP: b.foeHP, playerHP: H.hp, enemyHP: E.hp, focus: b.focus, race, raceLeft: race ? { elf: b.elfTurns, dwarf: b.dwarfTurns, orc: b.orcTurns, revenant: b.revTurns, tiefling: b.hellfire || 0 }[race] || 0 : 0, rage: E1.hooks.rageGain ? E1.mem.rage || 0 : null, dmg: { base: round1((b.swapped ? b.foeBase() : b.heroBase()) * b.sleep * b.boost), spread: heroSpread, wide, crit: crit.chance, mult: crit.mult + (b.critBonus || 0), dodge: dodgeOf() }, stunned: b.stunned > 0, rounds, petDisabled, petSnapshot: petSnapshot(pet), playerAttackType, enemyAttackType };
+      const state = { pending: true, next: rounds.length + 1, heroHP: b.heroHP, foeHP: b.foeHP, playerHP: H.hp, enemyHP: E.hp, focus: b.focus, race, raceLeft: race ? { elf: b.elfTurns, dwarf: b.dwarfTurns, orc: b.orcTurns, revenant: b.revTurns, tiefling: b.hellfire || 0 }[race] || 0 : 0, rage: E1.hooks.rageGain ? E1.mem.rage || 0 : null, dmg: { base: round1((b.swapped ? b.foeBase() : b.heroBase()) * b.sleep * b.boost), spread: heroSpread, wide, crit: Math.min(1, crit.chance + b.critAdd), mult: crit.mult + (b.critBonus || 0), dodge: dodgeOf() }, stunned: b.stunned > 0, rounds, petDisabled, petSnapshot: petSnapshot(pet), playerAttackType, enemyAttackType };
       if (talent) state.talent = { branch: talent.branch, level: talent.level };
       if (suppress && petDisabled && !mutedDisables) state.petGuest = petSnapshot(equipped);
       return Object.defineProperty(state, 'frames', { value: frames });
@@ -2752,14 +2786,20 @@ RITM.definePet({
     for (const side of ['good', 'evil']) for (const [k] of D[side]) { const v = Number(a?.[side]?.[k]); out[side][k] = Number.isFinite(v) ? Math.min(side === 'evil' ? D.EVIL_CAPS[k] : Infinity, Math.max(0, Math.floor(v))) : 0; }
     return out;
   }
+  // История дня: все бои с наградой и последние RAID_EXTRA_KEEP боёв без неё (старые записи — все с наградой)
+  const trimResults = (list) => {
+    const paid = list.filter((x) => x.reward !== false).slice(-D.RAID_ATTEMPTS), extra = list.filter((x) => x.reward === false).slice(-D.RAID_EXTRA_KEEP);
+    return list.filter((x) => paid.includes(x) || extra.includes(x));
+  };
   const freshRaid = (date) => ({ date, counts: Object.fromEntries(D.enemies.map((e) => [e.id, 0])), results: [] });
   function normalizeRaidRecord(raid, date) {
     const counts = Object.fromEntries(D.enemies.map((e) => [e.id, int0(raid?.counts?.[e.id])]));
     let total = D.enemies.reduce((s, e) => s + counts[e.id], 0);
     for (const e of [...D.enemies].reverse()) while (total > D.RAID_ATTEMPTS && counts[e.id] > 0) { counts[e.id]--; total--; }
     const known = (id) => D.enemies.some((e) => e.id === id);
-    const results = Array.isArray(raid?.results) ? raid.results.filter((x) => x && known(x.enemyId) && ['win', 'loss'].includes(x.outcome)).slice(-D.RAID_ATTEMPTS)
+    const results = Array.isArray(raid?.results) ? raid.results.filter((x) => x && known(x.enemyId) && ['win', 'loss'].includes(x.outcome))
       .map((x) => ({ ...x, goldEarned: int0(x.goldEarned), goodPoints: X.round2(Math.max(0, num(x.goodPoints))), evilPoints: X.round2(Math.max(0, num(x.evilPoints))) })) : [];
+    results.splice(0, results.length, ...trimResults(results));
     const target = known(raid?.target) ? raid.target : undefined;
     return target ? { date, counts, results, target } : { date, counts, results };
   }
@@ -2825,7 +2865,7 @@ RITM.definePet({
     for (const [k, v] of Object.entries(p.gear || {})) if (Number.isFinite(Number(v))) gear[k] = Number(v);
     const talent = p.talent && D.TALENTS.some((t) => t.id === p.talent.branch) ? { branch: p.talent.branch, level: Math.min(7, Math.max(1, int0(p.talent.level))) } : null;
     return {
-      enemyId: l.enemyId, seed: l.seed, daily: !!l.daily, rank: Math.max(1, int0(l.rank) || 1),
+      enemyId: l.enemyId, seed: l.seed, daily: !!l.daily, reward: l.reward !== false, rank: Math.max(1, int0(l.rank) || 1),
       actions: (Array.isArray(l.actions) ? l.actions : []).filter((a) => X.DUEL_ACTS.includes(a)).slice(0, D.MAX_ROUNDS),
       snap: { attrs: normalizeAttributes(p.attrs), pet: D.pets.some((x) => x.id === p.pet) ? p.pet : null, petLevel: Math.min(D.FORGE.PET_MAX, Math.max(1, int0(p.petLevel) || 1)), petStreak: int0(p.petStreak), race: D.RACES.some((r) => r.id === p.race) ? p.race : null, sets: (Array.isArray(p.sets) ? p.sets : []).filter((x) => D.sets[x]), talent, gear, sleep: Math.min(1, Math.max(0.5, Number(p.sleep) || 1)), hard: !!p.hard }
     };
@@ -2874,7 +2914,7 @@ RITM.definePet({
     return { entries, unlocked, rewards: makeRewards(entries), attributes, confirmed, gear, ...hunt, hard: !!parsed?.hard, urge: normalizeUrge(parsed?.urge), resetDate: DATE_RE.test(parsed?.resetDate) ? parsed.resetDate : null, raid, raidHistory: normalizeHistory(parsed?.raidHistory, parsed?.raid), pets, sleep: normalizeSleep(parsed?.sleep, today), boss, talents: normalizeTalents(parsed?.talents, boss.claimed), evilKept, comeback: normalizeComeback(parsed?.comeback, entries), ranks: normalizeRanks(parsed?.ranks, hunt.beaten), forge: normalizeForge(parsed?.forge, gear, pets), look: normalizeLook(parsed?.look), race: D.RACES.some((r) => r.id === parsed?.race) ? parsed.race : D.RACES[0].id, powerBest: Math.max(0, int0(parsed?.powerBest)), raceDate: D.RACES.some((r) => r.id === parsed?.race) && DATE_RE.test(parsed?.raceDate) ? parsed.raceDate : null };
   }
 
-  Object.assign(R, { normalize, save: { DATE_RE, normalizeAttributes, normalizeRaidRecord, freshRaid, makeRewards } });
+  Object.assign(R, { normalize, save: { DATE_RE, normalizeAttributes, normalizeRaidRecord, freshRaid, makeRewards, trimResults } });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* js/state/20-migrations.js */
@@ -2955,7 +2995,7 @@ RITM.defineActions((ctx) => {
 RITM.defineActions((ctx) => {
   'use strict';
   const R = RITM, D = R.data, X = R.rules;
-  const { save: { normalizeRaidRecord } } = R;
+  const { save: { normalizeRaidRecord, trimResults } } = R;
   const { today, emit, save, ok, no, activePet, sync, now } = ctx;
   const f = (v) => String(v).replace('.', ',');
 
@@ -2966,38 +3006,40 @@ RITM.defineActions((ctx) => {
     if (X.pending(s)) return 'Сначала подтверди прокачку на вкладке «Герой».';
     if (X.untrained(s)) return 'Сначала вложи очки добра на вкладке «Герой»: пока герой не умеет даже ударить.';
     if (!X.openEnemies(s, today()).includes(enemyId)) return 'Сегодня этот враг недоступен.';
-    if (X.attemptsUsed(s.raid) >= D.RAID_ATTEMPTS) return 'На сегодня все попытки исчерпаны.';
     return null;
   }
 
   // Итог боя: золото, вещь, очки за поражение, запись в историю. Общий для быстрого и ручного боя.
+  // reward = false — бой сверх дневных наград: без золота, вещей и очков, но победа открывает ранг и считается пройденной.
   let last = {};
-  function settle(s, en, r, daily, counted) {
+  function settle(s, en, r, daily, counted, reward = true) {
     const enemyId = en.id;
     // Победа всегда даёт один случайный предмет комплекта врага (если комплект есть). Повторка переплавляется в очки зла.
-    const drop = r.outcome === 'win' ? X.rollDrop(enemyId) : null, dropNew = !!drop && !s.gear.owned.includes(drop);
+    const drop = reward && r.outcome === 'win' ? X.rollDrop(enemyId) : null, dropNew = !!drop && !s.gear.owned.includes(drop);
     if (dropNew) {
       s.gear.owned.push(drop);
       const { slot } = X.itemOf(drop);
       if (!s.gear.equipped[slot]) s.gear.equipped[slot] = drop;
     }
     const helper = r.petSnapshot && D.pets.find((p) => p.id === r.petSnapshot.id); // отключённый врагом питомец наград не добавляет
-    const goldEarned = r.outcome === 'win' ? Math.max(0, X.raceGold(s, X.talentGold(s, X.winGold(en, r.heroCharisma, daily, helper))) - (r.goldCut || 0)) : 0;
+    const goldEarned = reward && r.outcome === 'win' ? Math.max(0, X.raceGold(s, X.talentGold(s, X.winGold(en, r.heroCharisma, daily, helper))) - (r.goldCut || 0)) : 0;
     if (r.outcome === 'win' && !s.beaten.includes(enemyId)) s.beaten.push(enemyId);
     // победа на самом высоком открытом ранге открывает следующий
     let rankUp = false;
     if (r.outcome === 'win' && en.rank && en.rank >= X.rankOpen(s, enemyId)) { s.ranks[enemyId] = en.rank + 1; rankUp = true; }
-    const goodPoints = r.outcome === 'loss' ? X.round2(D.LOSS_GOOD + (helper?.lossGood || 0)) : 0, dup = !!drop && !dropNew, evilPoints = r.outcome === 'loss' ? D.LOSS_EVIL : dup ? D.DUP_EVIL : 0;
+    const goodPoints = reward && r.outcome === 'loss' ? X.round2(D.LOSS_GOOD + (helper?.lossGood || 0)) : 0, dup = !!drop && !dropNew, evilPoints = !reward ? 0 : r.outcome === 'loss' ? D.LOSS_EVIL : dup ? D.DUP_EVIL : 0;
     s.pets.gold += goldEarned; s.pets.goldEarnedTotal += goldEarned;
-    if (!counted) s.raid.counts[enemyId] = (s.raid.counts[enemyId] || 0) + 1;
-    s.raid.results.push({ enemyId, daily, hard: !!en.hardMode, rank: en.rank || 1, drop, dropNew, ...r, goldEarned, goodPoints, evilPoints, at: now().toISOString() });
-    s.raid.results = s.raid.results.slice(-D.RAID_ATTEMPTS);
+    if (!counted && reward) s.raid.counts[enemyId] = (s.raid.counts[enemyId] || 0) + 1;
+    s.raid.results.push({ enemyId, daily, hard: !!en.hardMode, rank: en.rank || 1, drop, dropNew, ...r, goldEarned, goodPoints, evilPoints, ...(reward ? {} : { reward: false }), at: now().toISOString() });
+    s.raid.results = trimResults(s.raid.results);
     s.raidHistory[s.raid.date] = normalizeRaidRecord(s.raid, s.raid.date);
     // При 15 боях в день полные протоколы переполнили бы память браузера: у старых дней остаётся только итог.
     const keepFrom = X.shiftDay(today(), -D.ROUND_LOG_DAYS);
     for (const [d, rec] of Object.entries(s.raidHistory)) if (d < keepFrom) rec.results.forEach((x) => { delete x.rounds; delete x.playerStats; });
     const rk = en.rank > 1 ? ` (ранг ${X.roman(en.rank)})` : '';
-    last = { drop, dropNew, rankUp: rankUp ? en.rank + 1 : 0, gold: goldEarned, evil: X.round2((dup ? D.DUP_EVIL : 0) + (rankUp ? D.RANK.EVIL : 0)) }; // для экрана итога
+    last = { reward, drop, dropNew, rankUp: rankUp ? en.rank + 1 : 0, gold: goldEarned, evil: X.round2((dup ? D.DUP_EVIL : 0) + (rankUp ? D.RANK.EVIL : 0)) }; // для экрана итога
+    const rankLine = rankUp ? ` Открыт ранг ${X.roman(en.rank + 1)}, +${f(D.RANK.EVIL)} зла.` : '';
+    if (!reward) return (r.outcome === 'win' ? `Победа над противником: ${en.name}${rk}!${rankLine}` : `Поражение от противника: ${en.name}${rk}.`) + ' Награды за бои на сегодня получены, этот бой без награды.';
     return r.outcome === 'win' ? `Победа над противником: ${en.name}${rk}! +${goldEarned} золота.${drop ? ` Выпало: ${X.itemOf(drop).name}${dropNew ? '' : ` (уже есть, переплавлено: +${f(D.DUP_EVIL)} зла)`}.` : ''}${rankUp ? ` Открыт ранг ${X.roman(en.rank + 1)}, +${f(D.RANK.EVIL)} зла.` : ''}` : `Поражение от противника: ${en.name}${rk}. +${f(goodPoints)} добра и +${f(evilPoints)} зла.`;
   }
   const scaled = (enemyId, rank) => X.rankEnemy(D.enemies.find((e) => e.id === enemyId), rank);
@@ -3011,7 +3053,7 @@ RITM.defineActions((ctx) => {
   function close(s, live) {
     const r = X.duelRun(live);
     s.raid.live = null;
-    const msg = settle(s, legacy(live), r, live.daily, true);
+    const msg = settle(s, legacy(live), r, live.daily, true, live.reward !== false);
     save(); emit();
     return ok(msg, { result: r, done: true, loot: last });
   }
@@ -3034,18 +3076,19 @@ RITM.defineActions((ctx) => {
         if (!s.beaten.includes(enemyId) || rank >= X.rankOpen(s, enemyId)) return no('Быстрый бой — только на уже пройденных рангах. Этот победи в обычном бою.');
         const en = scaled(enemyId, rank);
         const daily = X.raidTarget(s, today()) === enemyId; // до боя: выпавшая вещь не должна сдвинуть цель
+        const reward = X.canFight(s.raid);
         const r = X.resolveBattle(s.attributes, activePet(), en, X.sleepMult(s, today()), Math.random, X.activeSets(s.gear.equipped), X.talentOf(s), X.heroGear(s));
-        const msg = settle(s, en, r, daily, false);
+        const msg = settle(s, en, r, daily, false, reward);
         save(); emit();
         return ok(msg, { result: r, loot: last });
       },
-      // все оставшиеся попытки быстрыми боями: каждый раз — самый выгодный враг на уже пройденном ранге
+      // все оставшиеся награды быстрыми боями: каждый раз — самый выгодный враг на уже пройденном ранге
       // (ожидаемое золото = шанс × золото, только если шанс не ниже 50%)
       fightBatch() {
         const s = ctx.s;
         sync();
         if (s.raid.live) return no('Сначала закончи начатый бой.');
-        if (!X.canFight(s.raid)) return no('Попытки на сегодня закончились.');
+        if (!X.canFight(s.raid)) return no('Награды за бои на сегодня уже получены.');
         let n = 0, wins = 0, gold = 0, items = 0, evil = 0, msg = '';
         while (X.canFight(s.raid)) {
           let best = null;
@@ -3061,15 +3104,16 @@ RITM.defineActions((ctx) => {
         }
         return ok(`Быстрых боёв: ${n}, побед: ${wins}, +${gold} золота${items ? `, новых вещей: ${items}` : ''}${evil ? `, +${String(X.round2(evil)).replace('.', ',')} зла за переплавку` : ''}.${msg ? ' ' + msg : ''}`, { batch: n });
       },
-      // ручной бой: попытка тратится сразу, бой хранится до конца (переживает перезагрузку)
+      // ручной бой: награда (если осталась) закрепляется за боем сразу, бой хранится до конца (переживает перезагрузку)
       duelStart(enemyId, rank = 1) {
         const s = ctx.s;
         sync();
         if (s.raid.live) return s.raid.live.enemyId === enemyId ? ok('', view(s.raid.live)) : no('Сначала закончи начатый бой.');
         const why = gate(s, enemyId, rank); if (why) return no(why);
         const daily = X.raidTarget(s, today()) === enemyId;
-        s.raid.live = { enemyId, rank, seed: 1 + Math.floor(Math.random() * 2147483645), actions: [], daily, snap: X.duelSnap(s, today()) };
-        s.raid.counts[enemyId] = (s.raid.counts[enemyId] || 0) + 1;
+        const reward = X.canFight(s.raid);
+        s.raid.live = { enemyId, rank, seed: 1 + Math.floor(Math.random() * 2147483645), actions: [], daily, reward, snap: X.duelSnap(s, today()) };
+        if (reward) s.raid.counts[enemyId] = (s.raid.counts[enemyId] || 0) + 1;
         save(); emit();
         return ok('', view(s.raid.live));
       },
@@ -3472,6 +3516,65 @@ RITM.defineActions((ctx) => {
   });
 })();
 </script>
+<script>/* js/ui/08-fx.js */
+/* Анимации интерфейса — единственное место, где они живут.
+   Правила:
+   1. Экраны и правила игры никогда не вызывают эффект напрямую: только app.fx.<имя>(…) — это заглушка,
+      которая молча ничего не делает, если эффекта (или всего модуля) нет. Удалить эффект безопасно.
+   2. Эффект только украшает: ничего не возвращает игре, не ждёт, не меняет состояние и случайные числа.
+   3. Анимируются только сдвиг, масштаб и прозрачность (translate/scale/transform/opacity). Тени и размытие — нет.
+   4. Длительности — в D.FX (core/config.js), сюда они приходят как CSS-переменные --fx-*.
+   «Лёгкая графика»: класс html.lite и никакого движения. Включается сама при системном «уменьшить движение»,
+   но выбор игрока важнее и запоминается на этом устройстве (ключ ritm_lite, в резервную копию не входит:
+   на телефоне и компьютере он может быть разным, а сохранение у них общее через облако Telegram). */
+(function () {
+  'use strict';
+  const R = RITM, D = R.data, g = typeof window !== 'undefined' ? window : globalThis;
+  const doc = g.document, root = doc && doc.documentElement, KEY = 'ritm_lite';
+  const media = typeof g.matchMedia === 'function' ? g.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const read = () => { try { return g.localStorage.getItem(KEY); } catch { return null; } };
+  const mode = () => { const v = read(); return v === '1' ? 'lite' : v === '0' ? 'full' : 'auto'; };
+  const reduced = () => !!(media && media.matches);
+  const lite = () => { const m = mode(); return m === 'lite' || (m === 'auto' && reduced()); };
+  const cls = (el, name, on) => { if (el && el.classList) el.classList[on ? 'add' : 'remove'](name); };
+
+  function apply() {
+    if (!root) return;
+    const off = lite();
+    cls(root, 'motion', !off); cls(root, 'lite', off);
+    if (root.style && root.style.setProperty) for (const [k, v] of Object.entries(D.FX)) if (typeof v === 'number' && k !== 'steps') root.style.setProperty('--fx-' + k, v + 'ms');
+  }
+  function setLite(on) { try { g.localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* приватный режим: только до перезапуска */ } apply(); return lite(); }
+
+  // перезапуск одноразовой анимации на элементе (класс снимается по окончании)
+  function play(el, name) {
+    if (lite() || !el || !el.classList) return;
+    el.classList.remove(name); void el.offsetWidth; el.classList.add(name);
+    el.addEventListener?.('animationend', function done(e) { if (e.target !== el) return; el.classList.remove(name); el.removeEventListener('animationend', done); });
+  }
+
+  /* Переключение вкладки: блоки экрана выезжают по очереди (сбоку — соседняя вкладка раздела, снизу — другой раздел),
+     нажатая вкладка коротко «откликается». Обычная перерисовка после нажатия кнопок ничего не анимирует. */
+  function screen({ view, tab, dir } = {}) {
+    if (lite()) return;
+    play(tab, 'fx-bump');
+    if (!view || !view.children) return;
+    let items = [...view.children];
+    if (items.length === 1 && items[0].children && items[0].children.length > 1) items = [...items[0].children];
+    items.slice(0, D.FX.steps).forEach((el, i) => { if (el.style) el.style.setProperty('--fx-i', i); cls(el, 'fx-' + (dir || 'up'), true); play(el, 'fx-in'); });
+  }
+
+  // уведомление: появление делает CSS (transition у .toast), а новое сообщение поверх старого слегка «подпрыгивает»
+  const toast = (el, again) => { if (again) play(el, 'fx-pop'); };
+
+  apply();
+  if (media) (media.addEventListener ? media.addEventListener('change', apply) : media.addListener?.(apply));
+  /* iOS Safari включает :active (утапливание кнопок) только при наличии обработчика касаний */
+  if (doc && doc.addEventListener) doc.addEventListener('touchstart', () => {}, { passive: true });
+
+  R.fx = { lite, mode, setLite, screen, toast };
+})();
+</script>
 <script>/* js/ui/10-app.js */
 /* Общий контекст интерфейса: хранилище, форматирование и регистрация экранов. */
 (function () {
@@ -3493,7 +3596,10 @@ RITM.defineActions((ctx) => {
   const petIc = (b) => Object.entries(b || {}).map(([k, v]) => st(k, '+' + v)).join('');
   const dchips = (d) => st('hp', f1(d.hp)) + st('physAtk', f1(d.physAtk)) + st('magAtk', f1(d.magAtk)) + st('physDef', f1(d.physDef)) + st('magDef', f1(d.magDef));
   let timer;
-  function toast(msg) { if (!msg) return; const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('show'), 2800); }
+  /* Анимации — только через fx: любое имя безопасно, без модуля ui/08-fx.js или без эффекта это пустая заглушка.
+     Ошибка внутри эффекта тоже не ломает игру. */
+  const fx = new Proxy({}, { get: (_, name) => (...args) => { try { const f = R.fx && R.fx[name]; return typeof f === 'function' ? f(...args) : undefined; } catch { return undefined; } } });
+  function toast(msg) { if (!msg) return; const t = $('toast'), again = t.classList.contains?.('show'); t.textContent = msg; t.classList.add('show'); fx.toast(t, again); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('show'), 2800); }
   const say = (res) => { toast(res.msg); (res.extra || []).forEach((m, i) => setTimeout(() => toast(m), 2000 * (i + 1))); app.render(); };
 
   // Необратимые действия: первое нажатие «взводит» кнопку, второе выполняет (двойной клик не считается).
@@ -3506,7 +3612,7 @@ RITM.defineActions((ctx) => {
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const screens = [], handlers = {};
   const app = R.app = {
-    D, X, store, ui, $, f1, f2, fmt, src, bar, LBL, pc, ic, st, petIc, dchips, toast, say, armed, esc, screens, handlers,
+    D, X, store, ui, $, f1, f2, fmt, src, bar, LBL, pc, ic, st, petIc, dchips, toast, say, armed, esc, screens, handlers, fx,
     screen: (def) => screens.push(def),          // { id, label, short, icon, render, badge? }
     on: (act, fn) => { handlers[act] = fn; }     // обработчик кнопки с data-act="act"
   };
@@ -3594,8 +3700,8 @@ RITM.defineActions((ctx) => {
     const en = D.enemies.find((x) => x.id === r.enemyId), win = r.outcome === 'win';
     const evil = Number(r.evilPoints) > 0 ? `+${f2(r.evilPoints)} зла` : '';
     const reward = !win ? (Number(r.goodPoints) > 0 || evil ? `+${f2(r.goodPoints || 0)} добра · ${evil || '+0 зла'}` : '') : [r.goldEarned > 0 && `+${r.goldEarned} 🪙`, evil].filter(Boolean).join(' · ');
-    const item = r.drop && r.dropNew && X.itemOf(r.drop);
-    return `<article class="row ${r.outcome}"><div class="t"><span>${en.name}${r.rank > 1 ? ` · ${X.roman(r.rank)}` : ''}${r.hard ? ' 🔥' : ''}${r.daily ? ' 🎯' : ''}${r.manual ? ' ⚔️' : ''}</span><span class="r">${win ? 'Победа' : 'Поражение'}</span></div>${reward}${item ? ` · 🎒 ${item.name}` : ''}<details ${open ? 'open' : ''}><summary>Ход боя</summary><p>${exch(r)}</p></details></article>`;
+    const item = r.drop && r.dropNew && X.itemOf(r.drop), free = r.reward === false ? '<span class="sub">без награды</span>' : '';
+    return `<article class="row ${r.outcome}"><div class="t"><span>${en.name}${r.rank > 1 ? ` · ${X.roman(r.rank)}` : ''}${r.hard ? ' 🔥' : ''}${r.daily ? ' 🎯' : ''}${r.manual ? ' ⚔️' : ''}</span><span class="r">${win ? 'Победа' : 'Поражение'}</span></div>${free}${reward}${item ? ` · 🎒 ${item.name}` : ''}<details ${open ? 'open' : ''}><summary>Ход боя</summary><p>${exch(r)}</p></details></article>`;
   }
 
   app.fightRow = fightRow;
@@ -3642,7 +3748,7 @@ RITM.defineActions((ctx) => {
   function mount(enemyId, r, manual) {
     const enemy = D.enemies.find((e) => e.id === enemyId);
     const si = X.heroStageIndex(X.powerRecord(store.state)), pet = r.petSnapshot || r.petGuest, look = X.lookOf(store.state);
-    const fighter = (side, name, actor, extra) => `<div class="fighter ${side}"><div class="fname">${name}</div><div class="fhp"><i></i></div><div class="fnum"></div>${side === 'hero' ? app.stars(r.talent?.branch, r.talent?.level || 0) : app.foeStars(enemy)}
+    const fighter = (side, name, actor, extra) => `<div class="fighter ${side}"><div class="fname">${name}</div><div class="fhp"><i></i></div><div class="frage" hidden title="Ярость: на 10 срабатывает особый удар"><span class="frbar"><i></i></span><small></small></div><div class="fnum"></div>${side === 'hero' ? app.stars(r.talent?.branch, r.talent?.level || 0) : app.foeStars(enemy)}
       <div class="stage${side === 'hero' && look.frame ? ' fr-' + look.frame : ''}"${side === 'hero' ? ` data-s="${si}"` : ''}><span class="turntag">${side === 'hero' ? 'Твой ход' : 'Ход врага'}</span><div class="actor">${actor}</div>${side === 'foe' ? '<i class="rage"></i>' : ''}<i class="strike"></i>${extra || ''}<span class="fx" aria-hidden="true"></span></div></div>`;
     // кнопка действия: иконка, название и строка урона (заполняется в choose)
     const mv = (v, name) => `<button type="button" class="move m-${v}" data-act="duelact" data-v="${v}"><svg class="ic" aria-hidden="true"><use href="#i-act-${v}"/></svg><b>${name}</b><small class="mv-dmg"></small><small class="mv-crit"></small><small class="mv-max"></small></button>`;
@@ -3663,6 +3769,9 @@ RITM.defineActions((ctx) => {
     document.body.classList.add('noscroll');
 
     const q = (s) => el.querySelector(s);
+    setRage('foe', 0, X.rageText(enemyId) ? 10 : 0); // полоска видна с начала боя; враг без ярости — 0/0
+    { const tl = r.talent, rages = tl && ['blade', 'bastion', 'will'].includes(tl.branch) && tl.level >= 3;
+      setRage('hero', 0, rages ? 10 : 0); } /* у героя полоска есть всегда: без таланта на ярость — 0/0 */
     const max = { hero: r.playerHP, foe: r.enemyHP }, hp = { hero: r.playerHP, foe: r.enemyHP };
     let i = 0, frames = [], timer = null, fast = false, after = null;
 
@@ -3689,6 +3798,13 @@ RITM.defineActions((ctx) => {
       return true;
     }
     // ярость врага: края краснеют по мере накопления, на 10 — взрыв
+    // синяя полоска ярости под здоровьем: видна у того, у кого ярость копится
+    function setRage(side, v, cap = 10) {
+      if (v === null || v === undefined) return;
+      const box = q('.' + side + ' .frage'); box.hidden = false;
+      box.querySelector('i').style.width = cap ? Math.min(100, v / cap * 100) + '%' : '0%';
+      box.querySelector('small').textContent = `ярость ${v}/${cap}`;
+    }
     function rage(t) {
       const node = q('.foe .rage'), part = t.match(/\(ярость (\d+)\/10\)/);
       if (part) { node.classList.remove('burst'); node.style.opacity = Number(part[1]) / 12; }
@@ -3710,6 +3826,7 @@ RITM.defineActions((ctx) => {
     function show(fr) {
       const t = fr.text;
       rage(t);
+      if (fr.rage) { setRage('hero', fr.rage.hero); setRage('foe', fr.rage.foe); }
       if (fr.n) q('.around').textContent = `Раунд ${fr.n} из ${D.MAX_ROUNDS}`;
       if (t) q('.caption').textContent = t;
       const self = t.startsWith('🗡️ предательство');
@@ -3776,9 +3893,10 @@ RITM.defineActions((ctx) => {
     }
     // добыча: золото считается вверх, вещь переворачивается картой, новый ранг — печатью
     function loot(l, win) {
-      if (!l || !win) return;
+      if (!l || (!win && l.reward !== false)) return;
       const box = document.createElement('div');
       box.className = 'loot';
+      if (l.reward === false) { box.innerHTML = `<span class="gain">Без награды: на сегодня все ${D.RAID_ATTEMPTS} получены</span>${l.rankUp ? `<span class="rankup">Открыт ранг ${X.roman(l.rankUp)} · +${f2(D.RANK.EVIL)} зла</span>` : ''}`; q('.verdict').after(box); return; }
       const item = l.drop && X.itemOf(l.drop);
       box.innerHTML = `${item ? `<div class="lootcard${l.dropNew ? '' : ' old'}"><div><span class="back">?</span><span class="face"><img src="${src('item-' + l.drop + '.webp')}" alt=""></span></div></div><div class="lootinfo"><b>${item.name}</b><small>${l.dropNew ? 'Новая вещь' : `Уже есть → переплавка: +${f2(D.DUP_EVIL)} зла`}</small><span class="gain">+0 🪙</span></div>` : '<span class="gain">+0 🪙</span>'}${l.rankUp ? `<span class="rankup">Открыт ранг ${X.roman(l.rankUp)} · +${f2(D.RANK.EVIL)} зла</span>` : ''}`;
       q('.verdict').after(box);
@@ -3792,7 +3910,7 @@ RITM.defineActions((ctx) => {
       current = null;
     }
     paint('hero'); paint('foe');
-    return { el, q, run, hurry, verdict, close, turnOf, get shown() { return i; } };
+    return { el, q, run, hurry, verdict, close, turnOf, setRage, get shown() { return i; } };
   }
 
   // Быстрый бой: проиграть все кадры и показать итог.
@@ -3832,6 +3950,7 @@ RITM.defineActions((ctx) => {
       } else if (p && !p.foeImmune) lines.push('👁 Враг в этом раунде не ударит по тебе напрямую.');
       for (const t of X.roundNotes(enemyId, st.next)) lines.push('📜 ' + esc(t));
       if (st.rage !== null && st.rage !== undefined && !p?.raged) lines.push(`Ярость врага: ${st.rage}/10.`);
+      s.setRage('foe', st.rage);
       if (st.stunned) lines.push('💫 Ты оглушён: в этом раунде герой не ударит.');
       s.q('.intent').innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
       s.q('.focus .pips').innerHTML = Array.from({ length: F.FOCUS_MAX }, (_, k) => `<i class="${k < st.focus ? 'on' : ''}"></i>`).join('');
@@ -3866,7 +3985,6 @@ RITM.defineActions((ctx) => {
     app.on('arenafold', () => { if (over) return; s.close(); app.render(); scrollTo({ top: 0 }); app.toast('Бой ждёт тебя наверху вкладки «Бои».'); });
     current = () => (over ? (s.close(), app.render()) : s.hurry());
     next.hidden = true;
-    app.probeLite?.('arena');
     s.run(first.state.frames, () => choose(first));
   }
 
@@ -3939,7 +4057,7 @@ RITM.defineActions((ctx) => {
       <details><summary>Награда в жизни, трофеи и правила</summary>
         <div class="boss-form"><input id="bossWish" maxlength="120" value="${esc(s.boss.wish)}" placeholder="Что получишь за победу? Напр. пицца" aria-label="Награда в жизни за победу над боссом"><button type="button" class="btn" data-act="bosswish">Сохранить</button></div>
         <div class="boss-trophies">${trophies.map((b) => `<figure class="${b.n ? '' : 'none'}"><img src="${src('boss-' + b.id + '.webp')}" alt=""><figcaption>${b.name}<br>${b.n ? `повержен: ${b.n}` : 'ещё не побеждён'}</figcaption></figure>`).join('')}</div>
-        <p>День воздержания: ${B.CLEAN} урона (${B.CLEAN_WILL} с бонусом Воли). Сон от ${B.SLEEP_HOURS} часов: ${B.SLEEP}. Каждый бой дня: ${B.FIGHT} (не больше ${B.FIGHT_MAX} за день). Срыв не лечит босса. За победу ${B.GOLD} 🪙, трофей и осколки: ${D.TALENT_SHARDS.win}. Если снята хотя бы половина здоровья, после конца недели ${B.HALF_GOLD} 🪙 и осколки: ${D.TALENT_SHARDS.half}. Награду за прошлую неделю нужно забрать до конца следующей. Боссы меняются по понедельникам.</p></details></div>`;
+        <p>День воздержания: ${B.CLEAN} урона (${B.CLEAN_WILL} с бонусом Воли). Сон от ${B.SLEEP_HOURS} часов: ${B.SLEEP}. Каждый бой с наградой: ${B.FIGHT} (не больше ${B.FIGHT_MAX} за день). Срыв не лечит босса. За победу ${B.GOLD} 🪙, трофей и осколки: ${D.TALENT_SHARDS.win}. Если снята хотя бы половина здоровья, после конца недели ${B.HALF_GOLD} 🪙 и осколки: ${D.TALENT_SHARDS.half}. Награду за прошлую неделю нужно забрать до конца следующей. Боссы меняются по понедельникам.</p></details></div>`;
   }
 
   app.bossCard = card;
@@ -3955,7 +4073,7 @@ RITM.defineActions((ctx) => {
 
   function hud() {
     const s = store.state, pet = store.activePet(), pts = X.powerRecord(s), si = X.heroStageIndex(pts), stage = X.stageInfo(s, si), nx = si + 1 < D.heroStages.length ? X.stageInfo(s, si + 1) : null;
-    const p = X.heroStats(s.attributes, pet, X.heroGear(s)), left = D.RAID_ATTEMPTS - X.attemptsUsed(s.raid);
+    const p = X.heroStats(s.attributes, pet, X.heroGear(s));
     const dv = X.derive(p);
     const ms = X.masteryOf(X.heroPoints(s)), lk = X.lookOf(s); // после последнего облика полоска показывает мастерство
     app.evolve(si);
@@ -4029,7 +4147,7 @@ RITM.defineActions((ctx) => {
     if (X.pending(s)) go('hero', '✓', 'Подтверди прокачку');
     else if (free >= 1) go('hero', '💪', `Вложи ${free} очк${free % 10 === 1 && free % 100 !== 11 ? 'о' : [2, 3, 4].includes(free % 10) && ![12, 13, 14].includes(free % 100) ? 'а' : 'ов'} добра`);
     if (s.raid.live) go('battles', '⚔️', 'Бой не закончен — твой ход');
-    else if (left > 0) go('battles', '⚔️', `Бои: осталось ${left} из ${D.RAID_ATTEMPTS}`);
+    else if (left > 0) go('battles', '⚔️', `Награды за бои: осталось ${left} из ${D.RAID_ATTEMPTS}`);
     const lv = D.TALENTS.find((b) => s.talents.levels[b.id] < b.list.length && X.shardsFree(s) >= s.talents.levels[b.id] + 1);
     if (lv) go('talents', '🔷', 'Можно открыть талант');
     const cheap = Object.values(s.gear.equipped).map((id) => X.itemCost(s, id)).filter((c) => c !== null && c <= s.pets.gold);
@@ -4089,28 +4207,22 @@ RITM.defineActions((ctx) => {
     const total = X.heroStats(s.attributes, store.activePet(), X.heroGear(s));
     const HINT = { strength: 'физ. атака и защита', intelligence: 'маг. атака и защита', agility: 'первый ход и урон', endurance: 'здоровье', charisma: 'золото за победы', antiMagic: 'сила крита', critical: 'шанс крита', absorb: 'меньше урона', reflect: 'шанс вернуть удар', dmgMod: 'больше урона' };
     const btn = (key, k, l, d, off) => `<button ${Math.abs(d) === 10 ? 'class="ten" ' : ''}data-act="stat" data-side="${key}" data-stat="${k}" data-d="${d}" aria-label="${d > 0 ? 'Увеличить' : 'Уменьшить'} ${l} на ${Math.abs(d)}" ${off ? 'disabled' : ''}>${d > 0 ? '+' : '−'}${Math.abs(d) === 10 ? 10 : ''}</button>`;
-    // «Распределить» — только для добра и только когда есть целые свободные очки
-    const plan = (key, free) => key !== 'good' || free < 1 ? '' : ui.planOpen
-      ? `<div class="plan"><div class="sub">Куда раздать ${Math.floor(free)} очков? Потом их можно поправить кнопками и подтвердить.</div><div class="opts">${D.PLANS.map((p) => `<button type="button" class="btn" data-act="plan" data-v="${p.id}"><b>${p.name}</b><small>${p.text}</small></button>`).join('')}</div><button type="button" class="btn ghost" data-act="planopen">Сам по одному</button></div>`
-      : `<button type="button" class="btn plan-open" data-act="planopen">⚡ Распределить ${Math.floor(free)}</button>`;
     const quiet = (key, free) => key === 'evil' && free < 1 && D.evil.every(([k]) => !s.attributes.evil[k]);
-    const side = (key, title, free) => quiet(key, free) ? `<details class="side evil quiet"><summary><span>${title}</span><span class="pill slip">Свободно: ${f2(free)}</span></summary><p class="sub">Очки зла приходят за первую победу на каждом ранге врага, за переплавку выпавших дубликатов, за поражения в боях и за первый чистый день после срыва. Они дают крит, поглощение, отражение и модификатор урона.</p></details>` : `<div class="side ${key}"><h3><span>${title}</span><span class="pill ${key === 'good' ? 'clean' : 'slip'}" title="Свободные очки">Свободно: ${f2(free)}</span></h3>${plan(key, free)}${D[key].map(([k, l]) => {
+    const side = (key, title, free) => quiet(key, free) ? `<details class="side evil quiet"><summary><span>${title}</span><span class="pill slip">Свободно: ${f2(free)}</span></summary><p class="sub">Очки зла приходят за первую победу на каждом ранге врага, за переплавку выпавших дубликатов, за поражения в боях и за первый чистый день после срыва. Они дают крит, поглощение, отражение и модификатор урона.</p></details>` : `<div class="side ${key}"><h3><span>${title}</span><span class="pill ${key === 'good' ? 'clean' : 'slip'}" title="Свободные очки">Свободно: ${f2(free)}</span></h3>${D[key].map(([k, l]) => {
       const val = s.attributes[key][k], low = val <= s.confirmed[key][k], full = (key === 'good' ? g : v) < 1 || (key === 'evil' && val >= D.EVIL_CAPS[k]);
       return `<div class="attr"><span class="an">${ic(k)} ${l}<small>${HINT[k]}${total[k] > val ? ` · <em title="От вещей и питомца">+${f1(total[k] - val)}</em>` : ''}</small></span><span class="c">${btn(key, k, l, -10, low)}${btn(key, k, l, -1, low)}<b>${f1(val)}</b>${btn(key, k, l, 1, full)}${btn(key, k, l, 10, full)}</span></div>`; }).join('')}</div>`;
     let last = '', done = 0;
     const ach = D.achievements.filter((a) => !a.hidden).map((a) => { const on = !!s.unlocked[a.id]; if (on) done++; const rw = X.rewardOf(a), h = a.group !== last ? `<div class="gh">${last = a.group}</div>` : '';
       return h + `<div class="ach ${on ? 'on' : ''}" title="${a.desc}"><div class="m">${a.icon}</div><div><b>${a.title}</b><small>${a.desc}</small></div><span class="sub">${on ? '✓' : a.days !== undefined ? '+' + f1(rw.good) : rw.evil ? '+' + rw.evil : ''}</span></div>`; }).join('');
-    return `<div class="stack">${X.untrained(s) ? '<div class="card hintcard"><b>С чего начать</b><span>Нажми «⚡ Распределить» и выбери схему — или раздай сам кнопками «+»: <b>Сила</b> даёт урон, <b>Выносливость</b> — здоровье, <b>Ловкость</b> — первый ход. Потом «Подтвердить прокачку» внизу.</span></div>' : ''}<div class="card"><div class="sides">${side('good', '✧ Добро', g)}${side('evil', '☠ Зло', v)}</div>
+    return `<div class="stack">${X.untrained(s) ? '<div class="card hintcard"><b>С чего начать</b><span>Раздай очки кнопками «+» и «+10»: <b>Сила</b> даёт урон, <b>Выносливость</b> — здоровье, <b>Ловкость</b> — первый ход. Потом «Подтвердить прокачку» внизу.</span></div>' : ''}<div class="card"><div class="sides">${side('good', '✧ Добро', g)}${side('evil', '☠ Зло', v)}</div>
         ${X.canReset(s, store.today()) ? `<button class="btn" style="width:100%;margin-top:8px" data-act="resetstats">${ui.arm === 'resetstats' ? '⚠️ Ещё раз: снять все очки' : '↺ Бесплатный сброс'}</button>` : ''}</div>
       ${X.pending(s) ? `<div class="confirmbar"><button class="btn ok" data-act="confirmstats">${ui.arm === 'confirmstats' ? '⚠️ Ещё раз: снять будет нельзя' : '✓ Подтвердить прокачку'}</button></div>` : ''}
       <details class="card"><summary>Достижения ${done}/${D.achievements.filter((a) => !a.hidden).length}</summary><div class="scroll">${ach}</div></details>
       <details class="card"><summary>Правила</summary><p>За каждую отметку воздержания начисляется 2,5 очка добра. Сам срыв очков не даёт. Первый чистый день после срыва — «день возвращения» — даёт 1 очко зла, а ${D.COMEBACK.DAYS} чистых дня подряд после срыва — ещё ${D.COMEBACK.GOOD} очков добра. Очки зла, полученные за срывы по прежним правилам, остаются у тебя. Достижения за воздержание дают 10 + 1,5 × число дней. Очки зла приходят также за первую победу на каждом ранге врага (+${D.RANK.EVIL}), за переплавку выпавшего дубликата вещи (+${String(D.DUP_EVIL).replace('.', ',')}) и за поражения в боях. У каждой характеристики зла есть предел. При удалении отметки её очки точно сторнируются. Если они уже распределены, резерв может временно стать отрицательным: новые очки сначала закроют этот баланс. Кнопки тратят по 1 или по 10 очков (если свободных меньше 10, то все целые), дробный остаток сохраняется. Бесплатный сброс прокачки доступен 1-го и 15-го числа.</p><p>Облик героя зависит от рекорда Мощи: форма открывается, когда Мощь героя дотягивается до Мощи врага. ${D.heroStages.slice(1).map((x, i) => `${X.stageInfo(s, i + 1).title} — ${x.at} (${D.enemies.find((e) => e.id === x.atEnemy)?.name})`).join(', ')}. Рекорд считается по подтверждённой прокачке с вещами и питомцем и не падает. Мастерство — за очки добра: после ${D.heroStages[D.heroStages.length - 1].goodAt} добра каждые ${D.MASTERY.EVERY} дают уровень, +${Math.round(D.MASTERY.BONUS * 100)}% ко всем вложенным характеристикам добра за уровень.</p></details></div>`;
   }
 
-  app.screen({ id: 'hero', label: 'Герой', short: 'Герой', icon: '🛡️', render: hero, badge: () => (X.pending(store.state) ? 'dot' : Math.floor(Math.max(0, X.available(store.state, 'good')))) });
+  app.screen({ id: 'hero', label: 'Герой', short: 'Герой', icon: '🛡️', render: hero, badge: () => (X.pending(store.state) || X.available(store.state, 'good') >= 1 ? 'dot' : 0) }); /* без числа: только точка, если есть что вложить или подтвердить */
   app.on('stat', (d) => say(store.actions.spend(d.side, d.stat, Number(d.d))));
-  app.on('planopen', () => { ui.planOpen = !ui.planOpen; app.render(); });
-  app.on('plan', (d) => { ui.planOpen = false; say(store.actions.spendPlan(d.v)); });
   app.on('confirmstats', () => { if (armed('confirmstats')) say(store.actions.confirm()); });
   app.on('resetstats', () => { if (armed('resetstats')) say(store.actions.reset()); });
 })();
@@ -4171,13 +4283,21 @@ RITM.defineActions((ctx) => {
     const titles = o.titles.length ? o.titles.map((t) => pick('title', t, '', '')).join('') : '<div class="empty">Открой первое достижение, и здесь появится титул.</div>';
     return `<div class="stack"><div class="card lookhead"><div class="portrait big${X.lookOf(s).frame ? ' fr-' + X.lookOf(s).frame : ''}" data-s="${si}">${app.heroSprite(si, 'Герой')}</div>
         <div><h2>Облик</h2><p class="sub">Открывается по сумме чистых дней — срыв не отнимает открытое. Сейчас: <b>${o.clean}</b> ${days(o.clean)}${nextAt ? `, следующая веха — ${nextAt}` : ''}.</p></div></div>
-      <div class="card"><h3>Раса</h3><div class="races">${D.RACES.map((r) => `<button type="button" class="race${s.race === r.id ? ' on' : ''}" data-act="race" data-v="${r.id}" aria-pressed="${s.race === r.id}"${s.race !== r.id && !X.raceCanChange(s, store.today()) ? ' disabled' : ''}><span class="rpic">${app.heroSprite(si, '', '', true, r.id)}</span><b>${r.name}</b><small>${r.path}</small><em>${r.trait}</em>${X.raceSkill(r.id) ? `<small class="rskill"><b>${X.raceSkill(r.id).name}:</b> ${X.raceSkill(r.id).text}</small>` : ''}</button>`).join('')}</div>
+      <div class="card"><h3>Раса</h3><div class="races">${D.RACES.map((r) => `<button type="button" class="race${s.race === r.id ? ' on' : ''}${ui.raceArm === r.id ? ' armed' : ''}" data-act="race" data-v="${r.id}" aria-pressed="${s.race === r.id}"${s.race !== r.id && !X.raceCanChange(s, store.today()) ? ' disabled' : ''}><span class="rpic">${app.heroSprite(si, '', '', true, r.id)}</span><b>${r.name}</b>${ui.raceArm === r.id ? `<small class="rwarn">⚠️ Нажми ещё раз, чтобы стать: ${r.name}. Следующая смена — только с понедельника, ${fmt(X.shiftDay(X.weekStart(store.today()), 7), { day: 'numeric', month: 'long' })}.</small>` : `<small>${r.path}</small><em>${r.trait}</em>${X.raceSkill(r.id) ? `<small class="rskill"><b>${X.raceSkill(r.id).name}:</b> ${X.raceSkill(r.id).text}</small>` : ''}`}</button>`).join('')}</div>
         <p class="sub" style="margin-top:8px">Раса меняет облик на всех ступенях и даёт небольшую черту. Менять можно раз в неделю, в любой день. ${X.raceCanChange(s, store.today()) ? 'На этой неделе смена ещё доступна.' : `Следующая смена — с понедельника, ${fmt(X.raceNextChange(s, store.today()), { day: 'numeric', month: 'long' })}.`}</p></div>
       <div class="card"><h3>Рамка портрета</h3><div class="lks">${none('frame', 'Без рамки')}${frames}</div></div>
       <div class="card"><h3>Титул под именем</h3><div class="lks titles">${o.titles.length ? none('title', 'Без титула') : ''}${titles}</div></div></div>`;
   }
 
-  app.on('race', (d) => say(store.actions.setRace(d.v)));
+  // смена расы — двойным нажатием: первое показывает предупреждение, второе меняет (5 секунд на подтверждение)
+  let raceTimer;
+  app.on('race', (d) => {
+    const s = store.state;
+    if (s.race === d.v) return say(store.actions.setRace(d.v));
+    clearTimeout(raceTimer);
+    if (ui.raceArm !== d.v) { ui.raceArm = d.v; raceTimer = setTimeout(() => { ui.raceArm = null; app.render(); }, 5000); return app.render(); }
+    ui.raceArm = null; say(store.actions.setRace(d.v));
+  });
   app.screen({ id: 'look', label: 'Облик', short: 'Облик', icon: '✨', render: look });
   app.on('look', (d) => {
     const v = d.v === '' ? null : d.v;
@@ -4206,7 +4326,7 @@ RITM.defineActions((ctx) => {
       return item ? `<button type="button" class="slot full" data-act="gear" data-a="unequip" data-v="${item.id}" title="${label}: ${item.name}, ${tipOf(item.id)} — нажми, чтобы снять">${pic(item.id, item.name)}${lvl(item.id)}<span class="bn">${own1(item.id)}</span></button>` : `<div class="slot"><span class="sub">${label}</span></div>`; }).join('');
     const rows = Object.entries(D.sets).map(([key, set]) => { const have = D.slots.filter(([sl]) => g.owned.includes(key + '-' + sl)).length;
       const icons = D.slots.map(([sl, label]) => { const id = key + '-' + sl, own = g.owned.includes(id), isOn = g.equipped[sl] === id, tip = `${label}: ${set.items[sl]}, ${tipOf(id)}${own ? (isOn ? ' — надето, нажми, чтобы снять' : ' — нажми, чтобы надеть') : ' — ещё не найдено'}`;
-        return `<button type="button" class="mini${own ? '' : ' no'}${isOn ? ' on' : ''}" title="${tip}" aria-label="${tip}" data-act="gear" data-a="${isOn ? 'unequip' : 'equip'}" data-v="${id}" ${own ? '' : 'disabled'}>${pic(id, set.items[sl])}${own ? app.gearFx(key, true) : ''}${own ? lvl(id) : ''}</button>`; }).join('');
+        return `<button type="button" class="mini${own ? '' : ' no'}${isOn ? ' on' : ''}" title="${tip}" aria-label="${tip}" data-act="gear" data-a="${isOn ? 'unequip' : 'equip'}" data-v="${id}" ${own ? '' : 'disabled'}>${pic(id, set.items[sl])}${own ? lvl(id) : ''}</button>`; }).join('');
       const full = chips(X.gearBonus(Object.fromEntries(D.slots.map(([sl]) => [sl, key + '-' + sl]))));
       const foe = D.enemies.find((e) => e.id === key).name;
       const wear = D.slots.some(([sl]) => g.owned.includes(key + '-' + sl) && g.equipped[sl] !== key + '-' + sl);
@@ -4285,17 +4405,17 @@ RITM.defineActions((ctx) => {
     // Мощь врага с учётом звёзд; при равной Мощи шанс победы около 50%
     const powerLine = (e) => { const ep = X.enemyPower(e), hp = X.heroPower(s, e.id), noPet = X.petBlocked(e.id, pet);
       return `<div class="fpow ${hp >= ep ? 'up' : 'down'}" title="Мощь врага с учётом его звёзд. Твоя Мощь: ${hp}${noPet ? ' (без питомца: этот враг его отключает)' : ''}. При равной Мощи шанс победы около 50%.">${ic('power')} ${ep}<small> · твоя ${hp}</small></div>`; };
-    const card = (id, view) => { const base = D.enemies.find((x) => x.id === id), top = X.rankOpen(s, id), rank = ui.rank?.[id]?.top === top ? ui.rank[id].r : top, e = X.rankEnemy(base, rank), target = today.target === id; const c = s.raid.counts[e.id] || 0, wait = X.pending(s) || X.untrained(s), can = X.canFight(s.raid) && !wait;
+    const card = (id, view) => { const base = D.enemies.find((x) => x.id === id), top = X.rankOpen(s, id), rank = ui.rank?.[id]?.top === top ? ui.rank[id].r : top, e = X.rankEnemy(base, rank), target = today.target === id; const c = s.raid.counts[e.id] || 0, wait = X.pending(s) || X.untrained(s), can = !wait;
       const passed = rank < top; // этот ранг уже побеждён — доступен быстрый бой
       const ranks = top > 1 ? `<div class="rankbar"><button type="button" class="btn" data-act="rank" data-v="${id}" data-d="-1" ${rank <= 1 ? 'disabled' : ''} aria-label="Ранг ниже">‹</button><span title="Ранг врага: характеристики +${Math.round(D.RANK.STAT * 100)}% и золото +${Math.round(D.RANK.GOLD * 100)}% за ступень">Ранг <b>${X.roman(rank)}</b>${passed ? ' ✓' : '<i class="rk-new"> · новый</i>'} · <i class="rk-w">шанс </i>${odds(id, rank)}</span><button type="button" class="btn" data-act="rank" data-v="${id}" data-d="1" ${rank >= top ? 'disabled' : ''} aria-label="Ранг выше">›</button></div>` : '';
       return `<article class="unit foe-card ${target && !view ? 'act' : ''}"><div class="art"><img src="${src('enemy-' + e.id + '.webp')}" alt="${e.name}"></div><h3>${e.name}${target ? ' <span class="pill gold" title="Цель дня: золото +50%">🎯 +50%</span>' : ''}</h3>
         ${app.foeStars(e)}${view ? '' : ranks}<div class="reward" title="Золото за победу">🪙 ${X.raceGold(s, X.talentGold(s, X.winGold(e, heroCha(e.id), target, pet)))}</div>${powerLine(e)}
         <details><summary>Характеристики и награды</summary><div class="chips" style="margin-top:6px">${D.good.map(([k]) => st(k, e[k])).join('')}</div><div class="chips" style="margin-top:6px">${dchips(X.derive(e))}</div>
-        <p>${D.sets[e.id] ? `🎒 ${D.sets[e.id].title}: ${s.gear.owned.filter((id) => id.startsWith(e.id + '-')).length}/6<br>` : ''}${top > 1 ? `Открыт ранг ${X.roman(top)}<br>` : ''}Золото: база ${e.gold}${X.goldBonus(heroCha(e.id), e.id) ? `, харизма ${pc(X.goldBonus(heroCha(e.id), e.id))}` : ''} · боёв сегодня: ${c}</p></details>
-        ${view ? (s.beaten.includes(id) ? `<button class="btn" data-act="hunt" data-v="${id}" ${s.hunt?.id === id || s.hunt?.date === store.today() ? 'disabled' : ''}>${s.hunt?.id === id ? '🏹 На охоте' : '🏹 На охоту'}</button>` : '') : (can ? `<div class="fightbtns"><button class="btn go" data-act="duel" data-v="${e.id}" data-r="${rank}" ${s.raid.live ? 'disabled' : ''}>⚔️ В бой</button>${passed ? `<button class="btn qfight" data-act="fight" data-v="${e.id}" data-r="${rank}" ${s.raid.live ? 'disabled' : ''} title="Быстрый бой: сразу итог, процент — шанс победы">⏩ ${odds(e.id, rank)}</button>` : ''}</div>` : `<button class="btn go" disabled>${wait ? (X.untrained(s) ? 'Сначала прокачка' : 'Подтверди прокачку') : 'Попыток нет'}</button>`)}</article>`; };
-    // все оставшиеся попытки — быстрыми боями (только если есть пройденные ранги)
+        <p>${D.sets[e.id] ? `🎒 ${D.sets[e.id].title}: ${s.gear.owned.filter((id) => id.startsWith(e.id + '-')).length}/6<br>` : ''}${top > 1 ? `Открыт ранг ${X.roman(top)}<br>` : ''}Золото: база ${e.gold}${X.goldBonus(heroCha(e.id), e.id) ? `, харизма ${pc(X.goldBonus(heroCha(e.id), e.id))}` : ''} · наград за него сегодня: ${c}</p></details>
+        ${view ? (s.beaten.includes(id) ? `<button class="btn" data-act="hunt" data-v="${id}" ${s.hunt?.id === id || s.hunt?.date === store.today() ? 'disabled' : ''}>${s.hunt?.id === id ? '🏹 На охоте' : '🏹 На охоту'}</button>` : '') : (can ? `<div class="fightbtns"><button class="btn go" data-act="duel" data-v="${e.id}" data-r="${rank}" ${s.raid.live ? 'disabled' : ''}>⚔️ В бой</button>${passed ? `<button class="btn qfight" data-act="fight" data-v="${e.id}" data-r="${rank}" ${s.raid.live ? 'disabled' : ''} title="Быстрый бой: сразу итог, процент — шанс победы">⏩ ${odds(e.id, rank)}</button>` : ''}</div>` : `<button class="btn go" disabled>${X.untrained(s) ? 'Сначала прокачка' : 'Подтверди прокачку'}</button>`)}</article>`; };
+    // все оставшиеся награды — быстрыми боями (только если есть пройденные ранги)
     const batch = () => { const left = D.RAID_ATTEMPTS - used, any = open.some((id) => X.rankOpen(s, id) > 1 && s.beaten.includes(id));
-      return left > 0 && any && !s.raid.live && !X.pending(s) ? `<button type="button" class="btn batch" data-act="batch">${ui.arm === 'batch' ? `⚠️ Ещё раз: провести ${left} быстрых боёв` : `⏩ Остальные ${left} — быстрыми боями`}</button>` : ''; };
+      return left > 0 && any && !s.raid.live && !X.pending(s) ? `<button type="button" class="btn batch" data-act="batch">${ui.arm === 'batch' ? `⚠️ Ещё раз: провести ${left} быстрых боёв` : `⏩ Остальные ${left} наград — быстрыми боями`}</button>` : ''; };
     // шанс победы в быстром бою (оценка по 24 боям)
     const odds = (id, rank) => `${Math.round(X.winChance(s, store.today(), id, 24, rank) * 100)}%`;
     const block = (title, ids) => `<div><h2 style="margin-bottom:8px">${title}</h2><div class="cards today">${ids.map((id) => card(id)).join('')}</div></div>`;
@@ -4306,7 +4426,8 @@ RITM.defineActions((ctx) => {
       + (ui.allFoes ? `<div class="cards">${D.enemies.map((e) => card(e.id, true)).join('')}</div>` : '');
     const crit = X.critOf(p);
     const live = s.raid.live && D.enemies.find((x) => x.id === s.raid.live.enemyId);
-    return `<div class="stack">${live ? `<button type="button" class="card hintcard livecard" data-act="duel" data-v="${live.id}"><b>⚔️ Бой не закончен</b><span>${live.name} ждёт твоего хода. Попытка уже потрачена.</span><em>Продолжить бой ›</em></button>` : ''}${X.untrained(s) ? `<button type="button" class="card hintcard" data-act="tab" data-v="hero"><b>💪 Герою нужны силы</b><span>У тебя ${f2(X.available(s, 'good'))} очков добра. Вложи их на вкладке «Герой»: сила — урон, выносливость — здоровье. Потом возвращайся в бой.</span><em>Прокачать ›</em></button>` : ''}<div class="card"><div class="head" style="margin:0"><h2>Бои ${D.RAID_ATTEMPTS - used}/${D.RAID_ATTEMPTS}</h2><div class="switches"></div></div></div>
+    return `<div class="stack">${live ? `<button type="button" class="card hintcard livecard" data-act="duel" data-v="${live.id}"><b>⚔️ Бой не закончен</b><span>${live.name} ждёт твоего хода. ${s.raid.live.reward === false ? 'Бой без награды.' : 'Награда за бой уже закреплена за ним.'}</span><em>Продолжить бой ›</em></button>` : ''}${X.untrained(s) ? `<button type="button" class="card hintcard" data-act="tab" data-v="hero"><b>💪 Герою нужны силы</b><span>У тебя ${f2(X.available(s, 'good'))} очков добра. Вложи их на вкладке «Герой»: сила — урон, выносливость — здоровье. Потом возвращайся в бой.</span><em>Прокачать ›</em></button>` : ''}<div class="card"><div class="head" style="margin:0"><h2 title="Сколько боёв сегодня ещё дадут золото, вещи и очки. Сражаться можно сколько угодно.">Награды ${D.RAID_ATTEMPTS - used}/${D.RAID_ATTEMPTS}</h2><div class="switches"></div></div>
+      ${used >= D.RAID_ATTEMPTS ? '<p class="sub" style="margin:6px 0 0">Награды на сегодня получены. Бои продолжаются без награды, но победа всё так же открывает следующий ранг.</p>' : ''}</div>
       ${batch()}
       ${res.length ? `<div class="stack" style="gap:6px">${fightRow(res[0])}${res.length > 1 ? `<details><summary>Ещё бои: ${res.length - 1}</summary><div class="stack" style="gap:6px;margin-top:8px">${res.slice(1).map((r) => fightRow(r)).join('')}</div></details>` : ''}</div>` : ''}
       ${raid}
@@ -4394,7 +4515,7 @@ RITM.defineActions((ctx) => {
 (function () {
   'use strict';
   const R = RITM, app = R.app;
-  const { D, X, store, ui, $, f1, f2, fmt, src, bar, LBL, pc, ic, st, petIc, dchips, toast, say, armed } = app;
+  const { D, X, store, ui, $, f1, f2, fmt, src, bar, LBL, pc, ic, st, petIc, dchips, toast, say, armed, fx } = app;
   const { screens, handlers, hud } = app;
 
   // Разделы нижнего меню и вкладки внутри них: [id экрана, подпись в переключателе]. Новый экран вне списка станет отдельным разделом.
@@ -4423,6 +4544,12 @@ RITM.defineActions((ctx) => {
     $('subtabs').innerHTML = section.tabs.length > 1 ? section.tabs.map(([id, label]) => button('subtab', id, id === ui.tab, label, left(id))).join('') : '';
     /* картинки ниже экрана и в закрытых блоках грузятся, только когда до них дойдут */
     $('view').innerHTML = screens.find((x) => x.id === ui.tab).render().replace(/<img (?!loading)/g, '<img loading="lazy" decoding="async" ');
+    /* анимация только при смене вкладки, не при каждой перерисовке */
+    if (shown && shown.tab !== ui.tab) {
+      const same = shown.section === current, idx = section.tabs.findIndex(([id]) => id === ui.tab);
+      fx.screen({ view: $('view'), tab: same ? $('subtabs').children?.[idx] : $('tabs').children?.[current], dir: same ? (idx > shown.idx ? 'r' : 'l') : 'up' });
+    }
+    shown = { tab: ui.tab, section: current, idx: section.tabs.findIndex(([id]) => id === ui.tab) };
     app.afterRender?.();
     if (!watched && typeof ResizeObserver === 'function' && $('hud')) { watched = true; new ResizeObserver(fitHud).observe($('hud')); }
     fitHud();
@@ -4435,7 +4562,7 @@ RITM.defineActions((ctx) => {
     const top = Math.min(14, innerHeight - h.offsetHeight - 14);
     h.style.top = top < 14 ? top + 'px' : '';
   }
-  let watched = false;
+  let watched = false, shown = null;
   if (typeof addEventListener === 'function') addEventListener('resize', fitHud);
   app.on('tab', (d) => { ui.tab = d.v; render(); scrollTo({ top: 0, behavior: 'auto' }); });
 
@@ -4453,6 +4580,15 @@ RITM.defineActions((ctx) => {
     b.dataset.armed = '1'; b.textContent = '⚠️ Нажми ещё раз: данные заменятся';
     setTimeout(() => { delete b.dataset.armed; b.innerHTML = plain; }, 5000);
   };
+  /* «Лёгкая графика»: без анимаций. Выбор хранится на этом устройстве. */
+  function paintLite() {
+    const b = $('liteBtn'); if (!b) return;
+    const on = fx.lite(); if (on === undefined) { b.hidden = true; return; }
+    b.innerHTML = on ? '🍃<span class="long"> Лёгкая графика</span>' : '✨<span class="long"> Полная графика</span>';
+    b.setAttribute?.('aria-pressed', String(on)); b.title = on ? 'Лёгкая графика: без анимаций. Нажми, чтобы включить анимации.' : 'Полная графика. Нажми, чтобы выключить анимации.';
+  }
+  $('liteBtn').onclick = () => { const on = fx.setLite(!fx.lite()); paintLite(); toast(on ? 'Лёгкая графика: анимации выключены.' : 'Полная графика: анимации включены.'); };
+  paintLite();
   $('importFile').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; say(store.actions.importJSON(await f.text())); e.target.value = ''; };
   store.sync().forEach(toast); render();
 })();
