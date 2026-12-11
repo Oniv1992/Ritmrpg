@@ -754,6 +754,58 @@ details.card>summary{cursor:pointer}
 @keyframes fx-pet-r{0%{opacity:0;transform:translateX(30%)}28%{opacity:1;transform:translateX(0)}72%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(18%)}}
 @keyframes fx-pet-l{0%{opacity:0;transform:translateX(-30%)}28%{opacity:1;transform:translateX(0)}72%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-18%)}}
 @keyframes fx-quake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,2px)}}
+/* Анимации наград и ежедневного (ui/09-fx-rewards.js и итог боя). Только под html.motion, только transform/opacity. */
+.fxr{position:absolute;inset:0;z-index:6;pointer-events:none;display:grid;place-items:center}
+.fxr .rays{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px;border-radius:50%;opacity:0;background:repeating-conic-gradient(var(--c) 0 5deg,transparent 5deg 20deg);-webkit-mask:radial-gradient(circle,#000 15%,transparent 66%);mask:radial-gradient(circle,#000 15%,transparent 66%)}
+.fxr .rays.big{width:340px;height:340px;margin:-170px}
+.fxr .spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--c);opacity:0}
+.fxr .rise{position:absolute;top:30%;left:50%;font-weight:800;font-size:30px;white-space:nowrap;-webkit-text-stroke:1px #000a;paint-order:stroke;opacity:0}
+.fxr .rise.hurt{color:#ffd7cf}.fxr .rise.gold{color:#ffcf4a}.fxr .rise.good{color:#9fe0b8}
+.fxr .flash{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(closest-side,#ff6a4acc,transparent 75%);opacity:0}
+.evo-rays,.evo-flash{position:absolute;pointer-events:none;opacity:0}
+.evo-rays{left:50%;top:45%;width:420px;height:420px;margin:-210px;border-radius:50%;background:repeating-conic-gradient(#ffd99040 0 5deg,transparent 5deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%)}
+.evo-flash{inset:-10%;background:radial-gradient(closest-side,#fff6dccc,transparent 70%)}
+
+/* общие приёмы */
+.motion .fx-pop2{animation:fx-pop2 calc(var(--fx-party) * .45) cubic-bezier(.2,.7,.3,1.4)}
+.motion .fx-soft{animation:fx-soft calc(var(--fx-party) * .4) ease-out}
+.motion .fx-grow{transition:transform var(--fx-bar) cubic-bezier(.2,.7,.3,1)}
+.motion .fxr .rays{animation:fx-rays var(--fx-party) ease-out both}
+.motion .fxr .spark{animation:fx-spark2 calc(var(--fx-party) * .8) cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i) * 18ms)}
+.motion .fxr .rise{animation:fx-rise var(--fx-float) cubic-bezier(.2,.7,.3,1) both}
+.motion .fxr .flash{animation:fx-flash var(--fx-strike) ease-out both}
+@keyframes fx-pop2{0%{transform:scale(.85);opacity:.4}55%{transform:scale(1.07);opacity:1}100%{transform:scale(1)}}
+@keyframes fx-soft{0%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes fx-rays{0%{opacity:0;transform:scale(.4) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.15) rotate(40deg)}}
+@keyframes fx-spark2{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(1)}}
+@keyframes fx-rise{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}30%{transform:translate(-50%,-2px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+
+/* итог боя: надпись, лучи победы, переворот вещи, переплавка, печать ранга, поверженный боец */
+.motion .verdict{animation:fx-verdict calc(var(--fx-party) * .5) cubic-bezier(.2,.7,.3,1.3) both}
+.motion .verdict.loss{animation-name:fx-soft}
+.motion .verdict.win::before{animation:fx-spin calc(var(--fx-party) * 6) linear}
+.motion .lootcard>div{animation:fx-flip var(--fx-flip) cubic-bezier(.3,.6,.3,1.2) both;animation-delay:calc(var(--fx-party) * .35)}
+.motion .lootcard.old{animation:fx-melt calc(var(--fx-flip) * 1.4) ease-in both;animation-delay:calc(var(--fx-party) * .35 + var(--fx-flip) + 500ms)}
+.motion .rankup{animation:fx-stamp calc(var(--fx-party) * .5) cubic-bezier(.2,.7,.3,1.4) both;animation-delay:calc(var(--fx-party) * .6)}
+.motion .loot .gain{animation:fx-soft calc(var(--fx-party) * .4) ease-out both;animation-delay:calc(var(--fx-party) * .2)}
+.motion .fighter.down .actor{animation:fx-down calc(var(--fx-party) * .6) ease-in both}
+@keyframes fx-verdict{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes fx-spin{to{transform:rotate(360deg)}}
+@keyframes fx-flip{0%{transform:rotateY(0)}100%{transform:rotateY(180deg)}}
+@keyframes fx-melt{0%{opacity:1;transform:scale(1)}100%{opacity:.45;transform:scale(.86) translateY(4px)}}
+@keyframes fx-stamp{0%{opacity:0;transform:scale(1.6) rotate(-6deg)}70%{opacity:1;transform:scale(.95) rotate(0)}100%{transform:scale(1)}}
+@keyframes fx-down{0%{opacity:1;transform:translateY(0)}100%{opacity:.55;transform:translateY(6px) scale(.97)}}
+
+/* новая ступень: старый облик тает, вспышка, новый проявляется */
+.motion .evo-old{display:block;animation:fx-evo-old var(--fx-evo) ease-in both}
+.motion .evo-new{animation:fx-evo-new var(--fx-evo) cubic-bezier(.2,.7,.3,1) both}
+.motion .evo-flash{animation:fx-evo-flash var(--fx-evo) ease-out both}
+.motion .evo-rays{animation:fx-evo-rays calc(var(--fx-evo) * 3) linear both}
+.motion .evo-box h2,.motion .evo-box .sub,.motion .evo-box p{animation:fx-soft calc(var(--fx-evo) * .4) ease-out both;animation-delay:calc(var(--fx-evo) * .7)}
+@keyframes fx-evo-old{0%{opacity:1;transform:scale(1)}45%{opacity:1}60%{opacity:0;transform:scale(.96)}100%{opacity:0}}
+@keyframes fx-evo-new{0%,45%{opacity:0;transform:scale(.92) translateY(8px)}75%{opacity:1;transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+@keyframes fx-evo-flash{0%,40%{opacity:0}55%{opacity:1}100%{opacity:0}}
+@keyframes fx-evo-rays{0%,40%{opacity:0;transform:rotate(0)}60%{opacity:1}100%{opacity:.6;transform:rotate(60deg)}}
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
@@ -822,7 +874,9 @@ details.card>summary{cursor:pointer}
     FX: { press: 90, tab: 200, card: 240, step: 35, steps: 8, toast: 220,
       /* бой: lead — подсветка хода до удара, hit — пауза после удара, note — событие (кровотечение, горение…), quiet — кадр без событий,
          petIn — питомец выходит на карточку врага до своего удара, petOut — уходит, strike — эффект удара, float — всплывающая цифра, hpbar — полоска HP */
-      lead: 300, hit: 620, note: 650, quiet: 160, self: 850, petIn: 380, petOut: 420, strike: 560, float: 1000, hpbar: 420, quake: 260 },
+      lead: 300, hit: 620, note: 650, quiet: 160, self: 850, petIn: 380, petOut: 420, strike: 560, float: 1000, hpbar: 420, quake: 260,
+      /* награды и ежедневное: party — лучи и искры, count — досчёт золота, bar — полоска серии/босса, flip — переворот вещи, evo — смена облика */
+      party: 1100, count: 700, bar: 700, flip: 520, evo: 1400 },
     EDIT_WINDOW_DAYS: 7, SLEEP_NORM: 8, SLEEP_MAX_HOURS: 24,
     PET_USES_HERO_MODIFIERS: true, // бонус ловкости применяется и к урону питомца (false — питомец бьёт только сквозь защиту)
     ABSORB_PER_POINT: 0.002, REFLECT_PER_POINT: 0.001, DMG_MOD_PER_POINT: 0.001,
@@ -856,7 +910,7 @@ details.card>summary{cursor:pointer}
         ['Слабое место', 'С 4-го раунда удары героя игнорируют половину защиты врага.'],
         ['Пробитие', 'Если враг одним ударом снял больше 33% макс. HP героя, следующий удар героя игнорирует защиту.'],
         ['Кровопускание', 'Если макс. HP героя меньше, чем у врага: после каждого раунда кровотечение на 15% атаки героя мимо защиты.'],
-        ['Измена', 'Если атака врага выше: в первых двух раундах он бьёт сам себя на 33% своего удара.']] },
+        ['Измена', 'В первых двух раундах враг бьёт сам себя на 33% своего удара.']] },
       { id: 'bastion', name: 'Твердыня', icon: '🛡️', list: [
         ['Закалка', 'Каждый ход защита героя +10%, копится до конца боя.'],
         ['Блок', '20% шанс заблокировать половину удара врага.'],
@@ -2720,7 +2774,7 @@ RITM.definePet({
       if (b.raceBlock) { hit *= 1 - b.raceBlock; mark += ' (щит)'; }
       if (b.petSoft < 1) { hit *= b.petSoft; mark += ' (крыс)'; }
       if (has('bastion', 2) && rng() < 0.2) { hit *= 0.5; b.note('🛡️ Блок: половина удара врага погашена'); }
-      if (has('blade', 7) && b.n <= 2 && (enemyAttackType === 'physical' ? E.physAtk : E.magAtk) > b.heroStat) {
+      if (has('blade', 7) && b.n <= 2) {
         const own = round1(hit * 0.33);
         b.hurtFoe(own);
         b.note(`🗡️ Измена: враг бьёт сам себя на ${f(own)}`);
@@ -3840,6 +3894,73 @@ RITM.defineActions((ctx) => {
   Object.assign(fx, { strike, float, pet, skill, icon, quake, battleStyle: styleOf, petSize: (rank) => SIZE[rank], petFace: (id) => FACE[id], raceSkillFx: (race) => SKILL[race], petOfIcon: (e) => PET_ICON[e] || null });
 })();
 </script>
+<script>/* js/ui/09-fx-rewards.js */
+/* Анимации наград и ежедневного (этапы 3 и 4): общие приёмы, из которых экраны собирают свои эффекты.
+   Как и всё в R.fx: зовутся только через app.fx.<имя>(…), ничего не возвращают игре, в «Лёгкой графике» не делают ничего.
+   Двигаются только transform и opacity; числа (золото) досчитываются текстом. */
+(function () {
+  'use strict';
+  const R = RITM, D = R.data, fx = R.fx;
+  if (!fx) return;
+  const doc = typeof document !== 'undefined' ? document : null;
+  const lite = () => fx.lite();
+  const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f) => setTimeout(() => f(Date.now()), 16);
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  // слой поверх элемента; элементу нужен position, если его нет — ставим relative (раскладку это не меняет)
+  function layer(el) {
+    if (!el || !doc) return null;
+    if (typeof getComputedStyle === 'function' && getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    const l = doc.createElement('div'); l.className = 'fxr'; l.setAttribute('aria-hidden', 'true'); el.appendChild(l);
+    return l;
+  }
+  const gone = (n, ms) => setTimeout(() => n.remove(), ms + 120);
+
+  /* Короткий «вдох» элемента: soft — мягко (срыв, обычная отметка), pop — с отскоком */
+  function pop(el, kind = 'pop') { if (lite() || !el) return; fx.play(el, kind === 'soft' ? 'fx-soft' : 'fx-pop2'); }
+
+  /* Праздник: лучи и искры поверх элемента. color — цвет искр */
+  function celebrate(el, color = '#ffd990', big = false) {
+    if (lite() || !el) return;
+    const l = layer(el); if (!l) return;
+    l.style.setProperty('--c', color);
+    l.innerHTML = `<i class="rays${big ? ' big' : ''}"></i>` + Array.from({ length: 10 }, (_, i) => `<i class="spark" style="--a:${i * 36 + (i % 2) * 14}deg;--r:${big ? 90 : 56 + (i % 3) * 10}px;--i:${i}"></i>`).join('');
+    gone(l, D.FX.party);
+  }
+
+  /* Число досчитывается от from до to; fmt — как показывать */
+  function count(el, from, to, fmt = (v) => String(Math.round(v))) {
+    if (!el) return;
+    if (lite() || from === to) { el.textContent = fmt(to); return; }
+    const t0 = now(), ms = D.FX.count;
+    const step = () => { const k = Math.min(1, (now() - t0) / ms), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1) raf(step); };
+    el.textContent = fmt(from); raf(step);
+  }
+
+  /* Полоска (элемент с шириной в %) плавно переходит от доли from к своей нынешней ширине */
+  function grow(bar, from, to) {
+    if (lite() || !bar || !(to > 0) || from === to) return;
+    bar.style.transformOrigin = '0 50%';
+    bar.style.transform = `scaleX(${Math.max(0, from / to)})`;
+    void bar.offsetWidth;
+    bar.classList.add('fx-grow'); bar.style.transform = 'scaleX(1)';
+    setTimeout(() => bar.classList.remove('fx-grow'), D.FX.bar + 60);
+  }
+
+  /* Цифра всплывает над элементом (урон боссу, «+1 мастерство») */
+  function rise(el, text, kind = 'hurt') {
+    if (lite() || !el || !text) return;
+    const l = layer(el); if (!l) return;
+    l.innerHTML = `<b class="rise ${kind}">${String(text).replace(/[<>&]/g, '')}</b>`;
+    gone(l, D.FX.float);
+  }
+
+  /* Удар по картинке (босс): вспышка поверх неё */
+  function hit(el) { if (lite() || !el) return; const l = layer(el); if (!l) return; l.innerHTML = '<i class="flash"></i>'; gone(l, D.FX.strike); }
+
+  Object.assign(fx, { pop, celebrate, count, grow, rise, hit });
+})();
+</script>
 <script>/* js/ui/10-app.js */
 /* Общий контекст интерфейса: хранилище, форматирование и регистрация экранов. */
 (function () {
@@ -4173,6 +4294,7 @@ RITM.defineActions((ctx) => {
       q('.around').textContent = `Бой окончен · раундов: ${r2.rounds.length}`;
       q('.caption').textContent = res.msg;
       const v = q('.verdict'); v.hidden = false; v.textContent = win ? 'Победа' : 'Поражение'; v.className = 'verdict ' + r2.outcome;
+      if (win) fx.celebrate(v, '#ffd990', true);
       loot(res.loot, win);
       if (q('.duel')) q('.duel').hidden = true;
       if (q('.fold')) q('.fold').hidden = true;
@@ -4189,6 +4311,7 @@ RITM.defineActions((ctx) => {
       q('.verdict').after(box);
       const g = box.querySelector('.gain'), total = l.gold || 0;
       g.textContent = `+${total} 🪙`;
+      fx.count(g, 0, total, (n) => `+${Math.round(n)} 🪙`); /* золото досчитывается вверх */
     }
     function close() {
       clearTimeout(timer);
@@ -4350,7 +4473,7 @@ RITM.defineActions((ctx) => {
 
   app.bossCard = card;
   app.on('bosswish', () => say(store.actions.bossWish(app.$('bossWish').value)));
-  app.on('bossclaim', (d) => say(store.actions.bossClaim(d.v)));
+  app.on('bossclaim', (d) => { const res = store.actions.bossClaim(d.v); say(res); if (res.ok) app.fx.celebrate(document.querySelector('.card.boss .boss-art'), '#ffcf4a', true); });
 })();
 </script>
 <script>/* js/ui/30-hud.js */
@@ -4443,12 +4566,16 @@ RITM.defineActions((ctx) => {
     return `<div class="card nextcard"><h3>Что дальше</h3>${items.length ? items.join('') : '<div class="sub">На сегодня всё сделано ✓</div>'}</div>`;
   }
 
+  // серия и её полоска до следующей цели (в %)
+  function streakOf(s, t) {
+    const cur = X.currentStreak(s.entries, t), ms = D.achievements.filter((a) => a.kind === 'streak'), next2 = ms.find((x) => x.days > cur) || ms[ms.length - 1], prev = [...ms].reverse().find((x) => x.days <= cur), fl = prev ? prev.days : 0;
+    return { cur, next2, part: cur >= 365 ? 100 : (cur - fl) / (next2.days - fl) * 100 };
+  }
   function diary() {
-    const s = store.state, t = store.today(), e = s.entries, cur = X.currentStreak(e, t);
-    const ms = D.achievements.filter((a) => a.kind === 'streak'), next2 = ms.find((x) => x.days > cur) || ms[ms.length - 1], prev = [...ms].reverse().find((x) => x.days <= cur), fl = prev ? prev.days : 0;
+    const s = store.state, t = store.today(), e = s.entries, { cur, next2, part } = streakOf(s, t);
     const en = e[ui.sel], locked = X.isLocked(ui.sel, t), fut = ui.sel > t, off = locked || fut;
     return `<div class="stack">${app.comebackCard()}${today(en, off, locked)}${next()}
-      <div class="streakline" title="Следующая цель по серии"><div class="sub"><span>🔥 Серия <b>${cur}</b> ${cur >= 365 ? '· год пройден' : `· цель ${next2.days}`}</span><span>чистых всего: <b>${X.totalClean(e)}</b></span></div>${bar(cur >= 365 ? 100 : (cur - fl) / (next2.days - fl) * 100)}</div>
+      <div class="streakline" title="Следующая цель по серии"><div class="sub"><span>🔥 Серия <b>${cur}</b> ${cur >= 365 ? '· год пройден' : `· цель ${next2.days}`}</span><span>чистых всего: <b>${X.totalClean(e)}</b></span></div>${bar(part)}</div>
       ${app.bossCard()}</div>`;
   }
   // календарь месяца для «Истории»: нажатие открывает день на вкладке «День»
@@ -4481,7 +4608,20 @@ RITM.defineActions((ctx) => {
     $('dayCard')?.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
   });
   app.on('month', (d) => { ui.view = new Date(ui.view.getFullYear(), ui.view.getMonth() + Number(d.v), 1, 12); app.render(); });
-  app.on('mark', (d) => { const res = store.actions.mark(ui.sel, d.v === 'clear' ? null : d.v); say(res); if (res.ok && d.v === 'slip') scrollTo({ top: 0, behavior: 'auto' }); });
+  /* Ежедневное (анимации, этап 4): снимок до действия и эффекты после перерисовки — отметка дня, серия, урон боссу */
+  const snap = () => { const s = store.state, t = store.today(), st = streakOf(s, t); return { mark: s.entries[ui.sel]?.status || null, streak: st.cur, part: st.part, hp: X.bossWeek(s, X.weekStart(t)).hp }; };
+  function dayFx(b) {
+    const a = snap(), fx = app.fx, $q = (sel) => document.querySelector(sel);
+    if (a.mark && a.mark !== b.mark) { const pill = $q('#dayCard .daystate .pill'); fx.pop(pill, a.mark === 'clean' ? 'pop' : 'soft'); if (a.mark === 'clean') fx.celebrate(pill, '#9fe0b8'); }
+    if (a.streak > b.streak) { fx.pop($q('.streakline b')); fx.grow($q('.streakline .bar i'), a.streak > 0 && a.part < b.part ? 0 : b.part, a.part); }
+    if (a.hp < b.hp) {
+      fx.hit($q('.card.boss .boss-scene')); fx.rise($q('.card.boss .boss-scene'), '−' + (b.hp - a.hp), 'hurt');
+      fx.grow($q('.card.boss .boss-hp i'), b.hp, a.hp); fx.pop($q('.card.boss .boss-week .now'));
+      if (a.hp === 0) fx.celebrate($q('.card.boss .boss-art'), '#ffcf4a', true);
+    }
+  }
+  app.dayFx = { snap, after: dayFx };
+  app.on('mark', (d) => { const b = snap(), res = store.actions.mark(ui.sel, d.v === 'clear' ? null : d.v); say(res); if (res.ok) dayFx(b); if (res.ok && d.v === 'slip') scrollTo({ top: 0, behavior: 'auto' }); });
 })();
 </script>
 <script>/* js/ui/screens/20-hero.js */
@@ -4773,8 +4913,9 @@ RITM.defineActions((ctx) => {
   }
 
   app.screen({ id: 'sleep', label: 'История', short: 'История', icon: '📅', render: sleep });
-  app.on('sleepsave', () => (ui.sleepOther = false) || say(store.actions.sleep(ui.sel, $('sleepHours').value.replace(',', '.').trim())));
-  app.on('sleepquick', (d) => { ui.sleepOther = false; say(store.actions.sleep(ui.sel, d.v)); });
+  const withFx = (fn) => { const b = app.dayFx?.snap(), res = fn(); say(res); if (res.ok && b) app.dayFx.after(b); }; /* урон боссу за сон — с анимацией */
+  app.on('sleepsave', () => { const v = $('sleepHours').value.replace(',', '.').trim(); ui.sleepOther = false; withFx(() => store.actions.sleep(ui.sel, v)); });
+  app.on('sleepquick', (d) => { ui.sleepOther = false; withFx(() => store.actions.sleep(ui.sel, d.v)); });
   app.on('sleepdel', () => { ui.sleepOther = false; say(store.actions.sleep(ui.sel, null)); });
 })();
 </script>
@@ -4788,7 +4929,7 @@ RITM.defineActions((ctx) => {
     const s = store.state, ap = store.activePet();
     const cards = D.pets.map((base) => { const own = s.pets.owned.includes(base.id), eq = s.pets.active === base.id, p = own ? X.levelPet(base, X.petLevel(s, base.id)) : base;
       const short = p.price - s.pets.gold;
-      return `<article class="unit pet-card ${eq ? 'act' : ''}"><div class="art" data-r="${p.rank}">${app.petSprite(p.id, p.name)}</div><div><span class="badge" data-r="${p.rank}">${p.rank}</span> <b>${p.name}</b>${own && p.level > 1 ? ` <span class="pill gold">ур. ${p.level}</span>` : ''}</div>
+      return `<article class="unit pet-card ${eq ? 'act' : ''}" data-pet="${p.id}"><div class="art" data-r="${p.rank}">${app.petSprite(p.id, p.name)}</div><div><span class="badge" data-r="${p.rank}">${p.rank}</span> <b>${p.name}</b>${own && p.level > 1 ? ` <span class="pill gold">ур. ${p.level}</span>` : ''}</div>
         <div class="chips">${st('physAtk', p.physicalAttack)}${st('magAtk', p.magicAttack)}</div><div class="chips" title="Пассивные бонусы к характеристикам">${petIc(p.bonuses)}</div><div class="sub">✨ ${p.skill}</div>
         ${eq ? '<button class="btn ok" data-act="pet" data-a="unequip">✓ Активен · снять</button>' : own ? `<button class="btn" data-act="pet" data-a="equip" data-v="${p.id}">Взять</button>` : short > 0 ? `<div class="save" title="Накоплено ${s.pets.gold} из ${p.price}">${bar(s.pets.gold / p.price * 100)}</div><button class="btn" disabled>${p.price} 🪙 · не хватает ${short}</button>` : `<button class="btn ok" data-act="pet" data-a="buy" data-v="${p.id}">Купить за ${p.price} 🪙</button>`}</article>`; }).join('');
     return `<div class="stack"><div class="cards p2">${cards}</div>
@@ -4796,7 +4937,10 @@ RITM.defineActions((ctx) => {
   }
 
   app.screen({ id: 'pets', label: 'Питомник', short: 'Звери', icon: '🐾', render: pets });
-  app.on('pet', (d) => say(store.actions.pet(d.a, d.v)));
+  app.on('pet', (d) => {
+    const res = store.actions.pet(d.a, d.v); say(res);
+    if (res.ok && d.a === 'buy') { const card = document.querySelector(`[data-pet="${d.v}"]`); app.fx.pop(card?.querySelector('.art')); app.fx.celebrate(card?.querySelector('.art'), '#ffd990', true); }
+  });
 })();
 </script>
 <script>/* js/ui/90-main.js */
@@ -4838,6 +4982,10 @@ RITM.defineActions((ctx) => {
       fx.screen({ view: $('view'), tab: same ? $('subtabs').children?.[idx] : $('tabs').children?.[current], dir: same ? (idx > shown.idx ? 'r' : 'l') : 'up' });
     }
     shown = { tab: ui.tab, section: current, idx: section.tabs.findIndex(([id]) => id === ui.tab) };
+    /* новый уровень мастерства: портрет в боковой карточке празднует, всплывает «+1» */
+    const ml = X.masteryOf(X.heroPoints(store.state)).level;
+    if (mastery !== null && ml > mastery) { const pt = document.querySelector('#hud .portrait'); fx.celebrate(pt, '#c9b5ff', true); fx.rise(pt, `Мастерство ${ml}`, 'good'); }
+    mastery = ml;
     app.afterRender?.();
     if (!watched && typeof ResizeObserver === 'function' && $('hud')) { watched = true; new ResizeObserver(fitHud).observe($('hud')); }
     fitHud();
@@ -4850,7 +4998,7 @@ RITM.defineActions((ctx) => {
     const top = Math.min(14, innerHeight - h.offsetHeight - 14);
     h.style.top = top < 14 ? top + 'px' : '';
   }
-  let watched = false, shown = null;
+  let watched = false, shown = null, mastery = null;
   if (typeof addEventListener === 'function') addEventListener('resize', fitHud);
   app.on('tab', (d) => { ui.tab = d.v; render(); scrollTo({ top: 0, behavior: 'auto' }); });
 
