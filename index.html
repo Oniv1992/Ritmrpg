@@ -550,7 +550,7 @@ details.side.quiet summary{display:flex;justify-content:space-between;align-item
 body.tgfull{--tgtop:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
 @media(min-width:601px){body.tgfull .app{padding-top:calc(var(--tgtop) + 14px)}body.tgfull .hud{top:calc(var(--tgtop) + 14px)}}
 /* Единый стиль: пиксельный арт — главное, интерфейс вокруг него тихий.
-   Одна заметная деталь — латунные рамки с заклёпками вокруг картинок (враги, герой, вещи, арена).
+   Вокруг картинок — тонкая обводка без заклёпок (рамки позже — анимацией).
    Заголовки, имена и крупные числа — Bitter; остальной текст — системный шрифт. */
 :root{
   --display:'Bitter',Georgia,serif;
@@ -583,12 +583,10 @@ details.card>summary{cursor:pointer}
 .btn.ok{background:linear-gradient(180deg,#2d4a3d,#22382e);border-color:#4f8068}
 .btn.bad{background:linear-gradient(180deg,#5a2620,#3f1b17);border-color:#8f4337}
 
-/* ---------- латунные рамки с заклёпками вокруг пиксельного арта ---------- */
+/* ---------- тонкая обводка вокруг пиксельного арта (заклёпки убраны по просьбе пользователя; рамки позже — анимацией) ---------- */
 .art,.portrait,.slot.full,.fpic{position:relative;border:0!important;box-shadow:inset 0 0 0 1px #0b0807,0 0 0 1px var(--rim),0 3px 12px #000b}
 .art::after,.portrait::after,.slot.full::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
-  box-shadow:inset 0 0 0 2px #0b080799,inset 0 0 0 3px #cf9b481f,inset 0 0 18px #000a;
-  background:radial-gradient(circle at 7px 7px,var(--rv,#e2b765) 1.4px,var(--rvd,#6b4c22) 2.4px,transparent 3.2px),radial-gradient(circle at calc(100% - 7px) 7px,var(--rv,#e2b765) 1.4px,var(--rvd,#6b4c22) 2.4px,transparent 3.2px),
-    radial-gradient(circle at 7px calc(100% - 7px),var(--rv,#e2b765) 1.4px,var(--rvd,#6b4c22) 2.4px,transparent 3.2px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),var(--rv,#e2b765) 1.4px,var(--rvd,#6b4c22) 2.4px,transparent 3.2px)}
+  box-shadow:inset 0 0 0 2px #0b080799,inset 0 0 0 3px #cf9b481f,inset 0 0 18px #000a}
 .stage{box-shadow:inset 0 0 0 1px #0b0807,0 0 0 1px var(--rim),0 4px 18px #000c}
 .art,.portrait{transform-style:preserve-3d}
 
@@ -813,6 +811,7 @@ details.card>summary{cursor:pointer}
 @keyframes fx-evo-flash{0%,40%{opacity:0}55%{opacity:1}100%{opacity:0}}
 @keyframes fx-evo-rays{0%,40%{opacity:0;transform:rotate(0)}60%{opacity:1}100%{opacity:.6;transform:rotate(60deg)}}
 /* Текстуры поверх прежних стилей (файл идёт после остальных). */
+
 /* Потемнённый металл: кнопки, нижняя панель вкладок, подвкладки. Цветные кнопки (go/ok/bad) сохраняют свой цвет поверх металла. */
 .btn,.subtab[aria-selected=true]{background:linear-gradient(180deg,#2e252399,#262020cc),var(--tex-metal,none) 0 0/256px repeat,#262020}
 .btn.go{background:linear-gradient(180deg,#5b2b21d9,#3f1e18e6),var(--tex-metal,none) 0 0/256px repeat,#3f1e18}
@@ -822,6 +821,17 @@ details.card>summary{cursor:pointer}
 
 /* Пергамент под подсказками «что сделать»: сильно притемнён, чтобы светлый текст читался. */
 .hintcard{background:linear-gradient(#2a211ad1,#2a211ae0),var(--tex-parch,none) 0 0/384px repeat,#2a211a}
+/* Этап 5 анимаций: «дыхание» бойцов. Только в полной графике (html.motion; в «Лёгкой графике» его нет)
+   и только transform. Герой нарисован отдельно от фона — дышит одна фигура, фон стоит.
+   У врагов фон впечатан в картинку, поэтому у них амплитуда вдвое меньше (около 1%), чтобы фон не «плавал».
+   Опора — низ картинки: ноги стоят на месте, поднимаются плечи. Маленькие портреты (шапка на телефоне, карточки) не дышат:
+   на 88 px движения не видно, а батарею оно тратит. */
+.motion .stage .hsprite img,.motion .portrait.big .hsprite img{transform-origin:50% 100%;animation:fx-breathe var(--fx-breathe) ease-in-out infinite}
+@media(min-width:601px){.motion .hud .portrait .hsprite img{transform-origin:50% 100%;animation:fx-breathe var(--fx-breathe) ease-in-out infinite}}
+.motion .foe .stage .actor>.body{transform-origin:50% 100%;animation:fx-breathe-foe calc(var(--fx-breathe) * 1.16) ease-in-out calc(var(--fx-breathe) * -.4) infinite}
+.motion .fighter.down .stage img{animation:none}
+@keyframes fx-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.022)}}
+@keyframes fx-breathe-foe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.004,1.011)}}
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
@@ -892,7 +902,9 @@ details.card>summary{cursor:pointer}
          petIn — питомец выходит на карточку врага до своего удара, petOut — уходит, strike — эффект удара, float — всплывающая цифра, hpbar — полоска HP */
       lead: 300, hit: 620, note: 650, quiet: 160, self: 850, petIn: 380, petOut: 420, strike: 560, float: 1000, hpbar: 420, quake: 260,
       /* награды и ежедневное: party — лучи и искры, count — досчёт золота, bar — полоска серии/босса, flip — переворот вещи, evo — смена облика */
-      party: 1100, count: 700, bar: 700, flip: 520, evo: 1400 },
+      party: 1100, count: 700, bar: 700, flip: 520, evo: 1400,
+      /* «дыхание» бойцов и портрета героя (этап 5): один вдох-выдох; враг дышит на 16% медленнее, чтобы не в такт с героем */
+      breathe: 3800 },
     EDIT_WINDOW_DAYS: 7, SLEEP_NORM: 8, SLEEP_MAX_HOURS: 24,
     PET_USES_HERO_MODIFIERS: true, // бонус ловкости применяется и к урону питомца (false — питомец бьёт только сквозь защиту)
     ABSORB_PER_POINT: 0.002, REFLECT_PER_POINT: 0.001, DMG_MOD_PER_POINT: 0.001,
