@@ -832,6 +832,69 @@ details.card>summary{cursor:pointer}
 .motion .fighter.down .stage img{animation:none}
 @keyframes fx-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.022)}}
 @keyframes fx-breathe-foe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.004,1.011)}}
+/* Этап 6 анимаций: ауры облика и свечение закалённых вещей.
+   Движение — только под html.motion и только transform/opacity. В «Лёгкой графике» остаётся неподвижный цветной отсвет,
+   частиц нет. Частица — это прозрачная колонна во всю высоту портрета (сдвиг на −100% = на всю высоту), точка рисуется её ::before. */
+
+/* ---------- ауры ---------- */
+.aura{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;--k:1}
+.aura::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 62% 48% at 50% 88%,var(--ag),transparent 72%);opacity:.6}
+.portrait>.hsprite{position:relative;z-index:1}
+.aura i{display:none}
+.au-embers{--ac:#ffb057;--ag:#ff6a2a66}
+.au-fireflies{--ac:#e4ff8a;--ag:#b8e65a4d}
+.au-frost{--ac:#e6f6ff;--ag:#7fc4ff59}
+.au-flame{--ac:#ffb347;--ag:#ff4a1a8c;--k:2.2}
+.au-stardust{--ac:#ffffff;--ag:#8fa8ff59}
+
+.motion .aura i{display:block;position:absolute;bottom:0;height:100%;width:10px;left:var(--x);margin-left:-5px;opacity:0}
+.motion .aura i::before{content:'';position:absolute;left:50%;bottom:0;width:calc(var(--z) * var(--k));height:calc(var(--z) * var(--k));translate:-50% 0;border-radius:50%;background:radial-gradient(circle,var(--ac) 0 30%,transparent 70%)}
+.aura i:nth-child(1){--x:14%;--d:0s;--z:6px;--dx:8px;--y:-62%}
+.aura i:nth-child(2){--x:27%;--d:-1.9s;--z:4px;--dx:-6px;--y:-30%}
+.aura i:nth-child(3){--x:39%;--d:-0.7s;--z:5px;--dx:5px;--y:-78%}
+.aura i:nth-child(4){--x:52%;--d:-2.6s;--z:7px;--dx:-9px;--y:-48%}
+.aura i:nth-child(5){--x:63%;--d:-1.3s;--z:4px;--dx:7px;--y:-20%}
+.aura i:nth-child(6){--x:74%;--d:-3.1s;--z:6px;--dx:-5px;--y:-70%}
+.aura i:nth-child(7){--x:86%;--d:-0.4s;--z:5px;--dx:6px;--y:-38%}
+.aura i:nth-child(8){--x:46%;--d:-2.2s;--z:3px;--dx:-4px;--y:-86%}
+
+/* угли — поднимаются от ног; светлячки — бродят и мигают; иней — падает сверху; пламя — короткие языки у ног; звёздная пыль — мерцает на месте */
+.motion .au-embers i{animation:fx-rise var(--fx-aura) linear var(--d) infinite}
+.motion .au-fireflies i{animation:fx-wander calc(var(--fx-aura) * 1.5) ease-in-out var(--d) infinite}
+.motion .au-frost i::before{bottom:auto;top:0;border-radius:2px;background:radial-gradient(circle,var(--ac) 0 25%,transparent 65%)}
+.motion .au-frost i{animation:fx-fall calc(var(--fx-aura) * 1.3) linear var(--d) infinite}
+.motion .au-flame i::before{height:calc(var(--z) * var(--k) * 2.6);border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(ellipse at 50% 70%,#fff3c4 0 15%,var(--ac) 35%,#ff4a1a00 72%)}
+.motion .au-flame i{animation:fx-lick calc(var(--fx-aura) * .45) ease-out var(--d) infinite}
+.motion .au-stardust i{transform:translateY(var(--y))}
+.motion .au-stardust i::before{animation:fx-twinkle calc(var(--fx-aura) * .8) ease-in-out var(--d) infinite}
+.motion .au-stardust i{opacity:1}
+.au-stardust i::before{opacity:0}
+
+/* маленький портрет в шапке телефона — только отсвет; поверженный герой — без частиц */
+@media(max-width:600px){.hud .portrait .aura i{display:none}}
+.fighter.down .aura i{display:none}
+/* превью в «Облике» */
+.lk-aura{position:relative;display:block;width:56px;height:56px;border-radius:10px;background:#0e0b0a;overflow:hidden}
+.lk-aura .aura{--k:.7}.lk-aura .au-flame{--k:1.4}
+
+@keyframes fx-rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),-88%)}}
+@keyframes fx-wander{0%{opacity:0;transform:translate(0,-22%)}25%{opacity:1}50%{opacity:.35;transform:translate(var(--dx),-48%)}75%{opacity:1;transform:translate(calc(var(--dx) * -1),-36%)}100%{opacity:0;transform:translate(0,-58%)}}
+@keyframes fx-fall{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}85%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),92%)}}
+@keyframes fx-lick{0%{opacity:0;transform:translate(0,4%)}25%{opacity:.95}100%{opacity:0;transform:translate(calc(var(--dx) * .5),-32%)}}
+@keyframes fx-twinkle{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.2)}}
+
+/* ---------- свечение закалённых вещей (порог — D.GLOW) ---------- */
+.glow::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 var(--gw,1px) var(--gc),inset 0 0 var(--gb) var(--gs) var(--gc)}
+.glow.g1{--gc:#e0a85a99;--gb:14px;--gs:1px}
+.glow.g2{--gc:#ffb24a;--gb:20px;--gs:3px;--gw:2px}
+.glow.g3{--gc:#ffd879;--gb:26px;--gs:5px;--gw:2px}
+.mini.glow::before{box-shadow:inset 0 0 0 1px var(--gc),inset 0 0 calc(var(--gb) * .5) var(--gc)}
+.motion .glow.g2::before,.motion .glow.g3::before{animation:fx-glow calc(var(--fx-aura) * .75) ease-in-out infinite}
+.shine{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;border-radius:inherit}
+.shine::before{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,#fff7 50%,transparent);transform:translateX(-130%)}
+.motion .shine::before{animation:fx-shine calc(var(--fx-aura) * 1.3) ease-in-out infinite}
+@keyframes fx-glow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes fx-shine{0%,62%{transform:translateX(-130%)}88%,100%{transform:translateX(330%)}}
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
@@ -904,7 +967,9 @@ details.card>summary{cursor:pointer}
       /* награды и ежедневное: party — лучи и искры, count — досчёт золота, bar — полоска серии/босса, flip — переворот вещи, evo — смена облика */
       party: 1100, count: 700, bar: 700, flip: 520, evo: 1400,
       /* «дыхание» бойцов и портрета героя (этап 5): один вдох-выдох; враг дышит на 16% медленнее, чтобы не в такт с героем */
-      breathe: 3800 },
+      breathe: 3800,
+      /* этап 6: aura — период частиц ауры (у светлячков ×1,5, у пламени ×0,45), от него же пульс (×0,75) и блик (×1,3) закалённых вещей */
+      aura: 3600 },
     EDIT_WINDOW_DAYS: 7, SLEEP_NORM: 8, SLEEP_MAX_HOURS: 24,
     PET_USES_HERO_MODIFIERS: true, // бонус ловкости применяется и к урону питомца (false — питомец бьёт только сквозь защиту)
     ABSORB_PER_POINT: 0.002, REFLECT_PER_POINT: 0.001, DMG_MOD_PER_POINT: 0.001,
@@ -998,6 +1063,8 @@ details.card>summary{cursor:pointer}
     // Кузница: закалка вещи +1…+10 (каждая ступень +15% прибавки), цена ступени L = золото врага-владельца × L² × COST;
     // уровень питомца 1…10 (каждый +10% атаки и прибавок), цена перехода L→L+1 = цена питомца × PET_COST × L
     FORGE: { MAX: 10, STEP: 0.15, COST: 1.5, PET_MAX: 10, PET_STEP: 0.1, PET_COST: 0.08 },
+    // свечение закалённой вещи (этап 6 анимаций): с какой закалки отсвет, пульс и блик
+    GLOW: [4, 7, 10],
     // Мастерство после последнего облика: каждые EVERY добра — уровень, +BONUS ко всем вложенным характеристикам добра
     MASTERY: { EVERY: 300, BONUS: 0.01, titles: [[3, 'Мастер'], [6, 'Великий мастер'], [10, 'Легенда']] }, // мастерство — по очкам добра: после суммы характеристик Вестника каждые EVERY добра — уровень
     // Ручной бой: каждый раунд игрок выбирает действие. Удар и защита копят фокус, приём тратит его.
@@ -4065,6 +4132,12 @@ RITM.defineActions((ctx) => {
   const sprite = (stage, alt, cls = '', plain = false, race = raceId()) => { const l = plain ? {} : look();
     return `<span class="hsprite s${stage}"><img class="${cls}" src="${app.heroImg(stage, race)}" alt="${alt}"></span>`; };
 
+  /* Аура облика (этап 6): частицы вокруг героя. Сами частицы движутся только в полной графике (стили — 99-fx-glow.css);
+     в «Лёгкой графике» и в маленьком портрете остаётся один цветной отсвет. id — из lookOf(s).aura. */
+  app.aura = (id) => (id ? `<span class="aura au-${id}" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : '');
+  /* Свечение закалённой вещи: класс по уровню закалки (D.GLOW) и блик для предельной. */
+  app.itemGlow = (L = 0) => { const [a, b, c] = D.GLOW, g = L >= c ? 3 : L >= b ? 2 : L >= a ? 1 : 0; return g ? { cls: ` glow g${g}`, shine: g === 3 ? '<i class="shine" aria-hidden="true"></i>' : '' } : { cls: '', shine: '' }; };
+
   function scene(from, to) {
     const stage = R.rules.stageInfo(app.store.state, to), el = document.createElement('div');
     el.className = 'evo';
@@ -4169,7 +4242,7 @@ RITM.defineActions((ctx) => {
     const si = X.heroStageIndex(X.powerRecord(store.state)), pet = r.petSnapshot || r.petGuest, look = X.lookOf(store.state);
     const race = r.race || store.state.race; /* питомец в бою не стоит рядом с героем: он выходит на карточку врага только в свой ход (fx.pet) */
     const fighter = (side, name, actor, extra) => `<div class="fighter ${side}"><div class="fname">${name}</div><div class="fhp"><b></b><i></i></div><div class="frage" hidden title="Ярость: на 10 срабатывает особый удар"><span class="frbar"><i></i></span><small></small></div><div class="fnum"></div>${side === 'hero' ? app.stars(r.talent?.branch, r.talent?.level || 0) : app.foeStars(enemy)}
-      <div class="stage${side === 'hero' && look.frame ? ' fr-' + look.frame : ''}"${side === 'hero' ? ` data-s="${si}"${app.heroBg(si, race)}` : ''}><span class="turntag">${side === 'hero' ? 'Твой ход' : 'Ход врага'}</span><div class="actor">${actor}</div>${side === 'foe' ? '<i class="rage"></i>' : ''}${extra || ''}<span class="fx" aria-hidden="true"></span></div></div>`;
+      <div class="stage${side === 'hero' && look.frame ? ' fr-' + look.frame : ''}"${side === 'hero' ? ` data-s="${si}"${app.heroBg(si, race)}` : ''}><span class="turntag">${side === 'hero' ? 'Твой ход' : 'Ход врага'}</span>${side === 'hero' ? app.aura(look.aura) : ''}<div class="actor">${actor}</div>${side === 'foe' ? '<i class="rage"></i>' : ''}${extra || ''}<span class="fx" aria-hidden="true"></span></div></div>`;
     // кнопка действия: иконка, название и строка урона (заполняется в choose)
     const mv = (v, name) => `<button type="button" class="move m-${v}" data-act="duelact" data-v="${v}"><svg class="ic" aria-hidden="true"><use href="#i-act-${v}"/></svg><b>${name}</b><small class="mv-dmg"></small><small class="mv-crit"></small><small class="mv-max"></small></button>`;
     const el = document.createElement('div');
@@ -4521,7 +4594,7 @@ RITM.defineActions((ctx) => {
     const dv = X.derive(p);
     const ms = X.masteryOf(X.heroPoints(s)), lk = X.lookOf(s); // после последнего облика полоска показывает мастерство
     app.evolve(si);
-    return `<div class="card"><div class="portrait${lk.frame ? ' fr-' + lk.frame : ''}" data-s="${si}"${app.heroBg(si)}>${app.heroSprite(si, stage.title)}<span class="plate">Ступень ${stage.rank}</span>${app.stars(s.talents.active, s.talents.active ? s.talents.levels[s.talents.active] : 0)}</div>
+    return `<div class="card"><div class="portrait${lk.frame ? ' fr-' + lk.frame : ''}" data-s="${si}"${app.heroBg(si)}>${app.aura(lk.aura)}${app.heroSprite(si, stage.title)}<span class="plate">Ступень ${stage.rank}</span>${app.stars(s.talents.active, s.talents.active ? s.talents.levels[s.talents.active] : 0)}</div>
       <div class="hname">${stage.title}</div>${lk.title ? `<div class="htitle">«${lk.title}»</div>` : ''}<div class="sub" title="${nx ? `Рекорд Мощи. Форма «${nx.title}» — при Мощи ${nx.at}${D.heroStages[si + 1].atPower ? '' : ` (как у врага «${D.enemies.find((e) => e.id === D.heroStages[si + 1].atEnemy)?.name}»)`}` : `Мастерство — за очки добра: каждые ${D.MASTERY.EVERY} добра дают уровень, +${Math.round(D.MASTERY.BONUS * 100)}% ко всем вложенным характеристикам добра`}">${nx ? `Мощь ${pts} / ${nx.at}` : `Мастерство ${ms.level}${ms.title ? ' · ' + ms.title : ''} · ${f1(ms.into)}/${ms.need} добра`}</div>${bar(nx ? Math.max(0, pts - stage.at) / (nx.at - stage.at) * 100 : ms.into / ms.need * 100)}
       ${statList(p, dv)}<div class="kv"><div class="gold" title="Золото"><b style="color:var(--gold)">🪙 ${s.pets.gold}</b></div></div>
       ${sleepNote(s)}</div>
@@ -4741,12 +4814,14 @@ RITM.defineActions((ctx) => {
     const pick = (kind, x, label, lock) => `<button type="button" class="lk${cur[kind] === x.id ? ' on' : ''}${x.open ? '' : ' locked'}" data-act="look" data-k="${kind}" data-v="${x.id}" ${x.open ? '' : 'disabled'} aria-pressed="${cur[kind] === x.id}">${label}<span>${esc(x.name)}</span>${x.open ? '' : `<small>${lock}</small>`}</button>`;
     const none = (kind, label) => `<button type="button" class="lk${cur[kind] === null ? ' on' : ''}" data-act="look" data-k="${kind}" data-v="" aria-pressed="${cur[kind] === null}"><i class="lk-none"></i><span>${label}</span></button>`;
     const frames = o.frames.map((f) => pick('frame', f, `<i class="lk-frame fr-${f.id}"></i>`, `${f.at} ${days(f.at)}`)).join('');
+    const auras = o.auras.map((a) => pick('aura', a, `<i class="lk-aura">${app.aura(a.id)}</i>`, `${a.at} ${days(a.at)}`)).join('');
     const titles = o.titles.length ? o.titles.map((t) => pick('title', t, '', '')).join('') : '<div class="empty">Открой первое достижение, и здесь появится титул.</div>';
-    return `<div class="stack"><div class="card lookhead"><div class="portrait big${X.lookOf(s).frame ? ' fr-' + X.lookOf(s).frame : ''}" data-s="${si}"${app.heroBg(si)}>${app.heroSprite(si, 'Герой')}</div>
-        <div><h2>Облик</h2><p class="sub">Ступень героя растёт с рекордом Мощи: сейчас <b>${X.powerRecord(s)}</b>${D.heroStages[si + 1] ? `, следующая ступень — при ${D.heroStages[si + 1].at}` : ', все ступени открыты'}.</p><p class="sub">Рамки портрета открываются по сумме чистых дней, срыв их не отнимает: сейчас <b>${o.clean}</b> ${days(o.clean)}${nextAt ? `, следующая рамка — ${nextAt}` : ''}. Титулы — за достижения.</p></div></div>
+    return `<div class="stack"><div class="card lookhead"><div class="portrait big${X.lookOf(s).frame ? ' fr-' + X.lookOf(s).frame : ''}" data-s="${si}"${app.heroBg(si)}>${app.aura(X.lookOf(s).aura)}${app.heroSprite(si, 'Герой')}</div>
+        <div><h2>Облик</h2><p class="sub">Ступень героя растёт с рекордом Мощи: сейчас <b>${X.powerRecord(s)}</b>${D.heroStages[si + 1] ? `, следующая ступень — при ${D.heroStages[si + 1].at}` : ', все ступени открыты'}.</p><p class="sub">Рамки и ауры открываются по сумме чистых дней, срыв их не отнимает: сейчас <b>${o.clean}</b> ${days(o.clean)}${nextAt ? `, следующая веха — ${nextAt}` : ''}. Титулы — за достижения.</p></div></div>
       <div class="card"><h3>Раса</h3><div class="races">${D.RACES.map((r) => `<button type="button" class="race${s.race === r.id ? ' on' : ''}${ui.raceArm === r.id ? ' armed' : ''}" data-act="race" data-v="${r.id}" aria-pressed="${s.race === r.id}"${s.race !== r.id && !X.raceCanChange(s, store.today()) ? ' disabled' : ''}><span class="rpic">${app.heroSprite(si, '', '', true, r.id)}</span><b>${r.name}</b>${ui.raceArm === r.id ? `<small class="rwarn">⚠️ Нажми ещё раз, чтобы стать: ${r.name}. Следующая смена — только с понедельника, ${fmt(X.shiftDay(X.weekStart(store.today()), 7), { day: 'numeric', month: 'long' })}.</small>` : `<small>${r.path}</small><em>${r.trait}</em>${X.raceSkill(r.id) ? `<small class="rskill"><b>${X.raceSkill(r.id).name}:</b> ${X.raceSkill(r.id).text}</small>` : ''}`}</button>`).join('')}</div>
         <p class="sub" style="margin-top:8px">Раса меняет облик на всех ступенях и даёт небольшую черту. Менять можно раз в неделю, в любой день. ${X.raceCanChange(s, store.today()) ? 'На этой неделе смена ещё доступна.' : `Следующая смена — с понедельника, ${fmt(X.raceNextChange(s, store.today()), { day: 'numeric', month: 'long' })}.`}</p></div>
       <div class="card"><h3>Рамка портрета</h3><div class="lks">${none('frame', 'Без рамки')}${frames}</div></div>
+      <div class="card"><h3>Аура</h3><div class="lks">${none('aura', 'Без ауры')}${auras}</div></div>
       <div class="card"><h3>Титул под именем</h3><div class="lks titles">${o.titles.length ? none('title', 'Без титула') : ''}${titles}</div></div></div>`;
   }
 
@@ -4784,10 +4859,10 @@ RITM.defineActions((ctx) => {
     const tipOf = (id) => Object.entries(X.gearBonus({ one: id }, lv)).map(([k, v]) => k === 'dmgMod' ? `+${f1(v * D.DMG_MOD_PER_POINT * 100)}% урона` : `${LBL[k]} +${f1(v)}`).join('');
     const worn = chips(X.gearBonus(g.equipped, lv));
     const cells = D.slots.map(([slot, label]) => { const item = X.itemOf(g.equipped[slot]);
-      return item ? `<button type="button" class="slot full" data-act="gear" data-a="unequip" data-v="${item.id}" title="${label}: ${item.name}, ${tipOf(item.id)} — нажми, чтобы снять">${pic(item.id, item.name)}${lvl(item.id)}<span class="bn">${own1(item.id)}</span></button>` : `<div class="slot"><span class="sub">${label}</span></div>`; }).join('');
+      return item ? `<button type="button" class="slot full${app.itemGlow(lv[item.id]).cls}" data-act="gear" data-a="unequip" data-v="${item.id}" title="${label}: ${item.name}, ${tipOf(item.id)} — нажми, чтобы снять">${pic(item.id, item.name)}${app.itemGlow(lv[item.id]).shine}${lvl(item.id)}<span class="bn">${own1(item.id)}</span></button>` : `<div class="slot"><span class="sub">${label}</span></div>`; }).join('');
     const rows = Object.entries(D.sets).map(([key, set]) => { const have = D.slots.filter(([sl]) => g.owned.includes(key + '-' + sl)).length;
       const icons = D.slots.map(([sl, label]) => { const id = key + '-' + sl, own = g.owned.includes(id), isOn = g.equipped[sl] === id, tip = `${label}: ${set.items[sl]}, ${tipOf(id)}${own ? (isOn ? ' — надето, нажми, чтобы снять' : ' — нажми, чтобы надеть') : ' — ещё не найдено'}`;
-        return `<button type="button" class="mini${own ? '' : ' no'}${isOn ? ' on' : ''}" title="${tip}" aria-label="${tip}" data-act="gear" data-a="${isOn ? 'unequip' : 'equip'}" data-v="${id}" ${own ? '' : 'disabled'}>${pic(id, set.items[sl])}${own ? lvl(id) : ''}</button>`; }).join('');
+        return `<button type="button" class="mini${own ? '' : ' no'}${isOn ? ' on' : ''}${own ? app.itemGlow(lv[id]).cls : ''}" title="${tip}" aria-label="${tip}" data-act="gear" data-a="${isOn ? 'unequip' : 'equip'}" data-v="${id}" ${own ? '' : 'disabled'}>${pic(id, set.items[sl])}${own ? lvl(id) : ''}</button>`; }).join('');
       const full = chips(X.gearBonus(Object.fromEntries(D.slots.map(([sl]) => [sl, key + '-' + sl]))));
       const foe = D.enemies.find((e) => e.id === key).name;
       const wear = D.slots.some(([sl]) => g.owned.includes(key + '-' + sl) && g.equipped[sl] !== key + '-' + sl);
@@ -4825,7 +4900,7 @@ RITM.defineActions((ctx) => {
     const row = (id) => {
       const item = X.itemOf(id), L = X.itemLevel(s, id), cost = X.itemCost(s, id), key = D.SLOT_STAT[item.slot];
       const now = X.gearBonus({ one: id }, lv)[key] || 0, next = cost === null ? null : X.gearBonus({ one: id }, { [id]: L + 1 })[key] || 0;
-      return `<div class="frow"><span class="fpic"><img src="${src('item-' + id + '.webp')}" alt="">${L ? `<span class="lvl">+${L}</span>` : ''}</span>
+      return `<div class="frow"><span class="fpic${app.itemGlow(L).cls}"><img src="${src('item-' + id + '.webp')}" alt="">${app.itemGlow(L).shine}${L ? `<span class="lvl">+${L}</span>` : ''}</span>
         <span class="fname"><b>${item.name}</b><small>${ic(key)} ${LBL[key]} ${val(key, now)}${next !== null ? ` → <em>${val(key, next)}</em>` : ' · предел'}</small></span>
         ${cost === null ? '<span class="sub">✓ +10</span>' : `<button type="button" class="btn${gold >= cost ? ' ok' : ''}" data-act="forgeitem" data-v="${id}" ${gold >= cost ? '' : 'disabled'}>⚒ ${price(cost)} 🪙</button>`}</div>`;
     };
