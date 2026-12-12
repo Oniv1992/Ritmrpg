@@ -823,15 +823,15 @@ details.card>summary{cursor:pointer}
 .hintcard{background:linear-gradient(#2a211ad1,#2a211ae0),var(--tex-parch,none) 0 0/384px repeat,#2a211a}
 /* Этап 5 анимаций: «дыхание» бойцов. Только в полной графике (html.motion; в «Лёгкой графике» его нет)
    и только transform. Герой нарисован отдельно от фона — дышит одна фигура, фон стоит.
-   У врагов фон впечатан в картинку, поэтому у них амплитуда вдвое меньше (около 1%), чтобы фон не «плавал».
+   У врагов фон впечатан в картинку, поэтому у них амплитуда вдвое меньше (около 0,4%), чтобы фон не «плавал».
    Опора — низ картинки: ноги стоят на месте, поднимаются плечи. Маленькие портреты (шапка на телефоне, карточки) не дышат:
    на 88 px движения не видно, а батарею оно тратит. */
 .motion .stage .hsprite img,.motion .portrait.big .hsprite img{transform-origin:50% 100%;animation:fx-breathe var(--fx-breathe) ease-in-out infinite}
 @media(min-width:601px){.motion .hud .portrait .hsprite img{transform-origin:50% 100%;animation:fx-breathe var(--fx-breathe) ease-in-out infinite}}
 .motion .foe .stage .actor>.body{transform-origin:50% 100%;animation:fx-breathe-foe calc(var(--fx-breathe) * 1.16) ease-in-out calc(var(--fx-breathe) * -.4) infinite}
 .motion .fighter.down .stage img{animation:none}
-@keyframes fx-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.022)}}
-@keyframes fx-breathe-foe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.004,1.011)}}
+@keyframes fx-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.003,1.008)}}
+@keyframes fx-breathe-foe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.0015,1.004)}}
 /* Этап 6 анимаций: ауры облика и свечение закалённых вещей.
    Движение — только под html.motion и только transform/opacity. В «Лёгкой графике» остаётся неподвижный цветной отсвет,
    частиц нет. Частица — это прозрачная колонна во всю высоту портрета (сдвиг на −100% = на всю высоту), точка рисуется её ::before. */
@@ -895,6 +895,41 @@ details.card>summary{cursor:pointer}
 .motion .shine::before{animation:fx-shine calc(var(--fx-aura) * 1.3) ease-in-out infinite}
 @keyframes fx-glow{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes fx-shine{0%,62%{transform:translateX(-130%)}88%,100%{transform:translateX(330%)}}
+
+/* ---------- ауры врагов (app.foeAura, ui/17-hero-art.js) ----------
+   Лежат поверх картинки врага (фон у него впечатан), отсвет снизу слабее, чем у героя.
+   --ac — цвет частицы, --ag — отсвет, --k — размер. Движение берётся у класса au-<движение>. */
+.foe-aura{z-index:2}
+.foe-aura::before{opacity:.35}
+.art>.foe-aura{z-index:3;--k:.75}
+.fa-scavenger{--ac:#d2c47e;--ag:#6b5d2e40;--k:.9}              /* мухи над падалью */
+.fa-marauder{--ac:#efe4c8;--ag:#c9bb9a33}                       /* костяная пыль */
+.fa-occultist{--ac:#c98bff;--ag:#8a3fd04d}                      /* лиловые огоньки */
+.fa-acolyte{--ac:#e01a24;--ag:#8a0c1259}                        /* капли крови */
+.fa-guardian{--ac:#e6eefa;--ag:#9fb2cc33}                       /* блики на латах */
+.fa-veteran{--ac:#b8b0aa;--ag:#5a524c40}                        /* пепел */
+.fa-mercenary{--ac:#e0a85a;--ag:#a8662a40}                      /* пыль и искры лагеря */
+.fa-blackknight{--ac:#b9a2e0;--ag:#3a2a5266;--k:1.6}            /* тёмный дым */
+.fa-golem{--ac:#a89a86;--ag:#5f564840}                          /* каменная крошка */
+.fa-archivist{--ac:#6ff0dc;--ag:#1f8f8059}                      /* руны Бездны */
+.fa-keeper{--ac:#ffe28a;--ag:#c9a03a4d}                         /* святые искры */
+.fa-inquisitor{--ac:#fff3c4;--ag:#d8b86a40}                     /* блеск клинка */
+.fa-executioner{--ac:#ff3b2a;--ag:#a8140c59}                    /* алые искры */
+.fa-ashpriest{--ac:#ff9a3a;--ag:#c8521a59}                      /* угли Пепельного Солнца */
+.fa-prophet{--ac:#ffcc55;--ag:#d0801a59}                        /* падающие огненные звёзды */
+.fa-herald{--ac:#a8d2ff;--ag:#3a6ec859}                         /* искры бури */
+.fa-devourer{--ac:#a6ffbe;--ag:#2a9a5059}                       /* души легионов */
+.fa-overlord{--ac:#9a7cff;--ag:#4a2aa866;--k:1.6}               /* призрачное пламя */
+
+/* форма частиц у некоторых врагов */
+.motion .fa-acolyte i::before{border-radius:50% 50% 50% 50%/35% 35% 65% 65%;height:calc(var(--z) * var(--k) * 1.8);background:radial-gradient(ellipse at 50% 65%,var(--ac) 0 40%,transparent 72%)}
+.motion .fa-golem i::before{border-radius:1px;background:var(--ac);opacity:.75;width:calc(var(--z) * var(--k) * .7);height:calc(var(--z) * var(--k) * .7)}
+.motion .fa-blackknight i::before{background:radial-gradient(circle,var(--ac) 0,transparent 68%);opacity:.8}
+.motion .fa-devourer i::before{height:calc(var(--z) * var(--k) * 1.7);border-radius:50% 50% 40% 40%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 35%,#ffffffcc 0 12%,var(--ac) 35%,transparent 72%)}
+.motion .fa-overlord i::before{background:radial-gradient(ellipse at 50% 70%,#e9e0ff 0 14%,var(--ac) 36%,transparent 72%)}
+/* скорость: мухи и буря — суетливее, дым и пепел — медленнее */
+.motion .fa-scavenger i,.motion .fa-herald i{animation-duration:calc(var(--fx-aura) * .9)}
+.motion .fa-blackknight i,.motion .fa-veteran i,.motion .fa-devourer i{animation-duration:calc(var(--fx-aura) * 1.6)}
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
@@ -4135,6 +4170,13 @@ RITM.defineActions((ctx) => {
   /* Аура облика (этап 6): частицы вокруг героя. Сами частицы движутся только в полной графике (стили — 99-fx-glow.css);
      в «Лёгкой графике» и в маленьком портрете остаётся один цветной отсвет. id — из lookOf(s).aura. */
   app.aura = (id) => (id ? `<span class="aura au-${id}" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : '');
+  /* Аура врага: своя у каждого (цвет и форма частиц — в 99-fx-glow.css, классы fa-<id>), движение — одно из пяти движений аур героя.
+     У врагов фон впечатан в картинку, поэтому их аура лежит поверх картинки, а не за фигурой. */
+  const FOE_AURA = { scavenger: 'fireflies', marauder: 'embers', occultist: 'fireflies', acolyte: 'frost', guardian: 'stardust', veteran: 'frost',
+    mercenary: 'embers', blackknight: 'embers', golem: 'frost', archivist: 'stardust', keeper: 'embers', inquisitor: 'stardust',
+    executioner: 'embers', ashpriest: 'embers', prophet: 'frost', herald: 'fireflies', devourer: 'embers', overlord: 'flame' };
+  app.foeAura = (id) => (FOE_AURA[id] ? `<span class="aura foe-aura au-${FOE_AURA[id]} fa-${id}" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : '');
+  app.FOE_AURA = FOE_AURA;
   /* Свечение закалённой вещи: класс по уровню закалки (D.GLOW) и блик для предельной. */
   app.itemGlow = (L = 0) => { const [a, b, c] = D.GLOW, g = L >= c ? 3 : L >= b ? 2 : L >= a ? 1 : 0; return g ? { cls: ` glow g${g}`, shine: g === 3 ? '<i class="shine" aria-hidden="true"></i>' : '' } : { cls: '', shine: '' }; };
 
@@ -4242,7 +4284,7 @@ RITM.defineActions((ctx) => {
     const si = X.heroStageIndex(X.powerRecord(store.state)), pet = r.petSnapshot || r.petGuest, look = X.lookOf(store.state);
     const race = r.race || store.state.race; /* питомец в бою не стоит рядом с героем: он выходит на карточку врага только в свой ход (fx.pet) */
     const fighter = (side, name, actor, extra) => `<div class="fighter ${side}"><div class="fname">${name}</div><div class="fhp"><b></b><i></i></div><div class="frage" hidden title="Ярость: на 10 срабатывает особый удар"><span class="frbar"><i></i></span><small></small></div><div class="fnum"></div>${side === 'hero' ? app.stars(r.talent?.branch, r.talent?.level || 0) : app.foeStars(enemy)}
-      <div class="stage${side === 'hero' && look.frame ? ' fr-' + look.frame : ''}"${side === 'hero' ? ` data-s="${si}"${app.heroBg(si, race)}` : ''}><span class="turntag">${side === 'hero' ? 'Твой ход' : 'Ход врага'}</span>${side === 'hero' ? app.aura(look.aura) : ''}<div class="actor">${actor}</div>${side === 'foe' ? '<i class="rage"></i>' : ''}${extra || ''}<span class="fx" aria-hidden="true"></span></div></div>`;
+      <div class="stage${side === 'hero' && look.frame ? ' fr-' + look.frame : ''}"${side === 'hero' ? ` data-s="${si}"${app.heroBg(si, race)}` : ''}><span class="turntag">${side === 'hero' ? 'Твой ход' : 'Ход врага'}</span>${side === 'hero' ? app.aura(look.aura) : ''}<div class="actor">${actor}</div>${side === 'foe' ? app.foeAura(enemyId) + '<i class="rage"></i>' : ''}${extra || ''}<span class="fx" aria-hidden="true"></span></div></div>`;
     // кнопка действия: иконка, название и строка урона (заполняется в choose)
     const mv = (v, name) => `<button type="button" class="move m-${v}" data-act="duelact" data-v="${v}"><svg class="ic" aria-hidden="true"><use href="#i-act-${v}"/></svg><b>${name}</b><small class="mv-dmg"></small><small class="mv-crit"></small><small class="mv-max"></small></button>`;
     const el = document.createElement('div');
@@ -4944,7 +4986,7 @@ RITM.defineActions((ctx) => {
     const card = (id, view) => { const base = D.enemies.find((x) => x.id === id), top = X.rankOpen(s, id), rank = ui.rank?.[id]?.top === top ? ui.rank[id].r : top, e = X.rankEnemy(base, rank), target = today.target === id; const c = s.raid.counts[e.id] || 0, wait = X.pending(s) || X.untrained(s), can = !wait;
       const passed = rank < top; // этот ранг уже побеждён — доступен быстрый бой
       const ranks = top > 1 ? `<div class="rankbar"><button type="button" class="btn" data-act="rank" data-v="${id}" data-d="-1" ${rank <= 1 ? 'disabled' : ''} aria-label="Ранг ниже">‹</button><span title="Ранг врага: характеристики +${Math.round(D.RANK.STAT * 100)}% и золото +${Math.round(D.RANK.GOLD * 100)}% за ступень">Ранг <b>${X.roman(rank)}</b>${passed ? ' ✓' : '<i class="rk-new"> · новый</i>'} · <i class="rk-w">шанс </i>${odds(id, rank)}</span><button type="button" class="btn" data-act="rank" data-v="${id}" data-d="1" ${rank >= top ? 'disabled' : ''} aria-label="Ранг выше">›</button></div>` : '';
-      return `<article class="unit foe-card ${target && !view ? 'act' : ''}"><div class="art"><img src="${src('enemy-' + e.id + '.webp')}" alt="${e.name}"></div><h3>${e.name}${target ? ' <span class="pill gold" title="Цель дня: золото +50%">🎯 +50%</span>' : ''}</h3>
+      return `<article class="unit foe-card ${target && !view ? 'act' : ''}"><div class="art"><img src="${src('enemy-' + e.id + '.webp')}" alt="${e.name}">${app.foeAura(e.id)}</div><h3>${e.name}${target ? ' <span class="pill gold" title="Цель дня: золото +50%">🎯 +50%</span>' : ''}</h3>
         ${app.foeStars(e)}${view ? '' : ranks}<div class="reward" title="Золото за победу">🪙 ${X.raceGold(s, X.talentGold(s, X.winGold(e, heroCha(e.id), target, pet)))}</div>${powerLine(e)}
         <details><summary>Характеристики и награды</summary><div class="chips" style="margin-top:6px">${D.good.map(([k]) => st(k, e[k])).join('')}</div><div class="chips" style="margin-top:6px">${dchips(X.derive(e))}</div>
         <p>${D.sets[e.id] ? `🎒 ${D.sets[e.id].title}: ${s.gear.owned.filter((id) => id.startsWith(e.id + '-')).length}/6<br>` : ''}${top > 1 ? `Открыт ранг ${X.roman(top)}<br>` : ''}Золото: база ${e.gold}${X.goldBonus(heroCha(e.id), e.id) ? `, харизма ${pc(X.goldBonus(heroCha(e.id), e.id))}` : ''} · наград за него сегодня: ${c}</p></details>
