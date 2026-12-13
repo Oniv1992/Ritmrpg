@@ -6340,7 +6340,9 @@ RITM.defineActions((ctx) => {
     const affix = Object.entries(X.lootBonus(g.equipped, S.loot)).map(([k, v]) => (k === 'dmgMod' ? chip(k, v) : st(k, '+' + v))).join('');
     const cells = D.slots.map(([slot, label]) => { const item = X.itemOf(g.equipped[slot]);
       return item ? `<button type="button" class="slot full${app.itemGlow(lv[item.id]).cls}${app.rar(S, item.id).cls}" data-act="gear" data-a="unequip" data-v="${item.id}" title="${label}: ${item.name} (${app.rar(S, item.id).tip}), ${tipOf(item.id)} — нажми, чтобы снять">${pic(item.id, item.name)}${app.itemGlow(lv[item.id]).shine}${lvl(item.id)}<span class="bn">${own1(item.id)}</span></button>` : `<div class="slot"><span class="sub">${label}</span></div>`; }).join('');
-    const rows = Object.entries(D.sets).map(([key, set]) => { const have = D.slots.filter(([sl]) => g.owned.includes(key + '-' + sl)).length;
+    const land = X.landOf(S), here = new Set(land.roster ? [...land.roster.chapters.map((c) => c.boss), land.roster.shadow] : X.landEnemies(S));
+    const mine = Object.entries(D.sets).filter(([key]) => here.has(key) || D.slots.some(([sl]) => g.owned.includes(key + '-' + sl))); /* только комплекты мира расы (и уже найденные вещи) */
+    const rows = mine.map(([key, set]) => { const have = D.slots.filter(([sl]) => g.owned.includes(key + '-' + sl)).length;
       const icons = D.slots.map(([sl, label]) => { const id = key + '-' + sl, own = g.owned.includes(id), isOn = g.equipped[sl] === id, tip = `${label}: ${set.items[sl]}${own ? ` (${app.rar(S, id).tip})` : ''}, ${tipOf(id)}${own ? (isOn ? ' — надето, нажми, чтобы снять' : ' — нажми, чтобы надеть') : ' — ещё не найдено'}`;
         return `<button type="button" class="mini${own ? '' : ' no'}${isOn ? ' on' : ''}${own ? app.itemGlow(lv[id]).cls + app.rar(S, id).cls : ''}" title="${tip}" aria-label="${tip}" data-act="gear" data-a="${isOn ? 'unequip' : 'equip'}" data-v="${id}" ${own ? '' : 'disabled'}>${pic(id, set.items[sl])}${own ? lvl(id) : ''}</button>`; }).join('');
       const full = chips(X.gearBonus(Object.fromEntries(D.slots.map(([sl]) => [sl, key + '-' + sl]))));
